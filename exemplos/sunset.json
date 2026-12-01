@@ -1,0 +1,14 @@
+{
+  "tema": "sunset",
+  "metricas": {
+    "itens": [
+      "contribuicoes",
+      "commits",
+      "prs",
+      "repos"
+    ]
+  },
+  "linguagens": {
+    "formato": "barra"
+  }
+}

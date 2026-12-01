@@ -1,0 +1,32 @@
+name: Status Card
+description: Gera um card SVG personalizável com os dados do seu perfil do GitHub
+
+inputs:
+  config:
+    description: Caminho do arquivo de configuração
+    default: status.config.json
+  saida:
+    description: Caminho do SVG gerado
+    default: data/status.svg
+  usuario:
+    description: Usuário do GitHub
+    default: ${{ github.repository_owner }}
+  token:
+    description: Token usado na API GraphQL
+    default: ${{ github.token }}
+  demo:
+    description: Use "true" para gerar com dados fictícios
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      # entradas vão por variável de ambiente, nunca interpoladas no comando
+      env:
+        CONFIG: ${{ inputs.config }}
+        SAIDA: ${{ inputs.saida }}
+        USUARIO: ${{ inputs.usuario }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+        DEMO: ${{ inputs.demo }}
+      run: node "$GITHUB_ACTION_PATH/src/gerar.mjs"

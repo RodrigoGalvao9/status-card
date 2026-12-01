@@ -1,0 +1,18 @@
+{
+  "tema": "claro",
+  "layout": "horizontal",
+  "metricas": {
+    "itens": [
+      "contribuicoes",
+      "commits",
+      "prs",
+      "issues",
+      "estrelas",
+      "seguidores"
+    ]
+  },
+  "linguagens": {
+    "formato": "blocos",
+    "max": 4
+  }
+}

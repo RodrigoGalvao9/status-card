@@ -1,0 +1,11 @@
+{
+  "tema": "dracula",
+  "titulo": "Onde eu programo",
+  "metricas": {
+    "formato": "oculto"
+  },
+  "linguagens": {
+    "formato": "rosca",
+    "max": 5
+  }
+}

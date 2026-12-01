@@ -1,0 +1,21 @@
+{
+  "tema": "sunset",
+  "idioma": "pt",
+  "titulo": "Meu status",
+  "metricas": {
+    "formato": "lista",
+    "itens": [
+      "contribuicoes",
+      "commits",
+      "prs",
+      "repos"
+    ]
+  },
+  "linguagens": {
+    "formato": "barra",
+    "max": 6,
+    "ignorar": [
+      "Jupyter Notebook"
+    ]
+  }
+}
