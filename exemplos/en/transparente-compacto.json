@@ -1,0 +1,10 @@
+{
+  "idioma": "en",
+  "tema": "transparente",
+  "titulo": "",
+  "tamanho": {"largura": 320, "margem": 16},
+  "fonte": {"familia": "Consolas, Menlo, monospace", "tamanho": 12},
+  "metricas": {"formato": "oculto"},
+  "linguagens": {"formato": "lista", "max": 6},
+  "mostrarData": false
+}

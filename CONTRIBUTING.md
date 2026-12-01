@@ -1,0 +1,70 @@
+# Contributing
+
+Thanks for helping improve Status Card. Issues and pull requests are welcome in English or Portuguese.
+
+## Reporting a problem
+
+Open an issue with:
+
+- your `status.config.json`
+- the error from the workflow log, or a screenshot of the card
+- what you expected to happen
+
+Never paste tokens or private repository names.
+
+## Running locally
+
+You need Node 22 or newer. There are no dependencies to install and no token is required for demo data.
+
+```bash
+node src/gerar.mjs --demo --saida previa.svg   # renders status.config.json with demo data
+node --test test/*.test.mjs                    # runs the tests
+node exemplos/gerar.mjs                        # rebuilds every example card
+```
+
+## Project layout
+
+| Path | Content |
+|---|---|
+| `action.yml` | composite action definition and inputs |
+| `src/gerar.mjs` | entry point |
+| `src/dados.mjs` | GitHub GraphQL query |
+| `src/card.mjs` | SVG rendering |
+| `src/temas.mjs` | themes, defaults and translated labels |
+| `src/demo.json` | demo data |
+| `exemplos/` | example configurations and their cards (`en/` for English) |
+| `test/` | tests |
+
+## Common changes
+
+**New theme:** add an entry to `temas` in `src/temas.mjs`. It is validated and tested automatically.
+
+**New language format:** add its name to the `linguagens.formato` list and a `case` in `desenharLinguagens`
+(`src/card.mjs`), then add it to the formats in `test/card.test.mjs`.
+
+**New metric:** return it from `src/dados.mjs`, add a value to `src/demo.json` and add its labels for every
+language in `textos` (`src/temas.mjs`).
+
+**New label language:** add an entry to `textos`, with the same keys as `en`.
+
+## Guidelines
+
+- Keep it dependency-free.
+- Code identifiers and configuration keys are in Portuguese. Follow the surrounding style.
+- Prefer small, focused changes over new abstractions.
+- Escape every value that comes from the configuration or the API before writing it into the SVG.
+- Only public repositories may be listed or measured. Do not change `privacy: PUBLIC` in the query.
+- Do not add images or fonts you are not allowed to redistribute.
+- Do not break existing configuration files. New options need a default.
+
+## Pull requests
+
+1. Fork the repository and create a branch.
+2. Make your change and add or update tests.
+3. Run the tests and `node exemplos/gerar.mjs`.
+4. Update both `README.md` and `README.pt-BR.md` when options change.
+5. Open the pull request. For visual changes, include a before and after image.
+
+Commit messages start with `(FEAT)` for features or `(FIX)` for fixes, for example `(FEAT) add nord theme`.
+
+By contributing, you agree that your work is released under the [MIT License](LICENSE).

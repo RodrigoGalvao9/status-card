@@ -1,0 +1,7 @@
+{
+  "idioma": "en",
+  "tema": "dracula",
+  "titulo": "Where I code",
+  "metricas": {"formato": "oculto"},
+  "linguagens": {"formato": "rosca", "max": 5}
+}

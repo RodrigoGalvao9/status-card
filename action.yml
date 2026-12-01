@@ -1,21 +1,24 @@
-name: Status Card
-description: Gera um card SVG personalizável com os dados do seu perfil do GitHub
+name: Meu Status Card
+description: Generate a customizable SVG stats card for your GitHub profile
+branding:
+  icon: bar-chart-2
+  color: orange
 
 inputs:
   config:
-    description: Caminho do arquivo de configuração
+    description: Path to the configuration file
     default: status.config.json
   saida:
-    description: Caminho do SVG gerado
+    description: Path of the generated SVG
     default: data/status.svg
   usuario:
-    description: Usuário do GitHub
+    description: GitHub user
     default: ${{ github.repository_owner }}
   token:
-    description: Token usado na API GraphQL
+    description: Token for the GraphQL API
     default: ${{ github.token }}
   demo:
-    description: Use "true" para gerar com dados fictícios
+    description: Set to "true" to render demo data
     default: "false"
 
 runs:

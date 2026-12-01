@@ -1,0 +1,12 @@
+{
+  "idioma": "en",
+  "tema": "sunset",
+  "fundo": {"imagem": "../fundos/montanhas.jpg", "escurecer": 0.4},
+  "cores": {"destaque": "#ffd29d", "titulo": "#ffd29d"},
+  "metricas": {"formato": "grade", "itens": ["contribuicoes", "commits"]},
+  "linguagens": {
+    "formato": "pizza",
+    "max": 4,
+    "cores": ["#ffd29d", "#ff8fab", "#c77dff", "#7bdff2", "#b8f2e6"]
+  }
+}

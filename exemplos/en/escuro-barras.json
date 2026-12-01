@@ -1,0 +1,6 @@
+{
+  "idioma": "en",
+  "tema": "escuro",
+  "metricas": {"formato": "grade", "itens": ["commits", "prs", "estrelas", "repos"]},
+  "linguagens": {"formato": "barras", "max": 5}
+}

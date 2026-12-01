@@ -1,37 +1,26 @@
 # Status Card
 
-Card de status para o perfil do GitHub, gerado no **seu** repositório por GitHub Actions.
-Você escolhe o que aparece, como aparece e quando atualiza. Sem dependências e sem servidor de terceiros.
+**English** · [Português](README.pt-BR.md)
 
-![Tema sunset](exemplos/sunset.svg)
+A customizable stats card for your GitHub profile, generated in **your own** repository by GitHub Actions.
+You choose what is shown, how it looks and when it updates. No dependencies and no third-party card server.
 
-## Galeria
+![Status card with the sunset theme](exemplos/en/sunset.svg)
 
-Todos os cards abaixo usam dados fictícios. Cada um tem sua configuração em [`exemplos/`](exemplos).
+## Quick start
 
-| Imagem de fundo + pizza | Tema escuro + barras |
-|---|---|
-| ![Imagem de fundo](exemplos/imagem-de-fundo.svg) | ![Escuro](exemplos/escuro-barras.svg) |
-| [configuração](exemplos/imagem-de-fundo.json) | [configuração](exemplos/escuro-barras.json) |
+In your profile repository (`your-user/your-user`):
 
-| Dracula + rosca | Transparente e compacto |
-|---|---|
-| ![Dracula](exemplos/dracula-rosca.svg) | ![Transparente](exemplos/transparente-compacto.svg) |
-| [configuração](exemplos/dracula-rosca.json) | [configuração](exemplos/transparente-compacto.json) |
+1. Create `status.config.json` in the root. The smallest valid one is:
 
-**Claro, horizontal e em blocos** ([configuração](exemplos/claro-horizontal.json))
+```json
+{ "idioma": "en" }
+```
 
-![Claro horizontal](exemplos/claro-horizontal.svg)
-
-## Como usar no seu perfil
-
-No repositório do perfil (`seu-usuario/seu-usuario`):
-
-1. Crie o `status.config.json` na raiz. O mínimo é `{}`.
-2. Crie `.github/workflows/atualizar-status.yml`:
+2. Create `.github/workflows/update-status.yml`:
 
 ```yaml
-name: Atualizar status
+name: Update status card
 
 on:
   workflow_dispatch:
@@ -40,124 +29,337 @@ permissions:
   contents: write
 
 jobs:
-  gerar:
+  generate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
       - uses: RodrigoGalvao9/status-card@v1
 
-      - name: Commitar se mudou
+      - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --staged --quiet && exit 0
-          git commit -m "chore: atualiza card de status"
+          git commit -m "chore: update status card"
           git push
 ```
 
-3. Rode em **Actions → Atualizar status → Run workflow**.
-4. Adicione ao README: `<img src="data/status.svg" alt="Meu status" />`
+3. Run it from **Actions → Update status card → Run workflow**.
+4. Add this to your profile README:
 
-O card só muda quando você roda o workflow. Para atualizar sozinho, acrescente um gatilho `schedule`.
-
-### Entradas da action
-
-| Entrada | Padrão |
-|---|---|
-| `config` | `status.config.json` |
-| `saida` | `data/status.svg` |
-| `usuario` | dono do repositório |
-| `token` | token automático do Actions |
-| `demo` | `false` |
-
-Para ter vários cards, repita o passo com outro `config` e outra `saida`.
-
-## Configuração
-
-Todos os campos são opcionais. O que você definir sobrescreve o tema.
-
-### Geral
-
-| Campo | Padrão | Valores |
-|---|---|---|
-| `tema` | `sunset` | `sunset`, `escuro`, `claro`, `dracula`, `transparente` |
-| `idioma` | `pt` | `pt`, `en` |
-| `titulo` | conforme idioma | texto; `""` esconde |
-| `layout` | `vertical` | `vertical`, `horizontal` |
-| `mostrarData` | `true` | `true`, `false` |
-| `fusoHorario` | `America/Sao_Paulo` | fuso IANA |
-
-### Tamanho e fonte
-
-| Campo | Padrão | Descrição |
-|---|---|---|
-| `tamanho.largura` | 480 (horizontal: 760) | mínimo 300 (horizontal: 600) |
-| `tamanho.escala` | 1 | amplia ou reduz o card inteiro |
-| `tamanho.margem` | 24 | espaço interno |
-| `tamanho.raio` | 12 | arredondamento dos cantos |
-| `fonte.familia` | Segoe UI, Ubuntu… | fontes instaladas em quem visualiza |
-| `fonte.tamanho` | 14 | tamanho base do texto |
-| `fonte.arquivo` | — | `.woff2`, `.woff`, `.ttf` ou `.otf`, embutido no card |
-
-Use `fonte.arquivo` para a fonte aparecer igual para todos, e confira se a licença dela permite redistribuição.
-
-### Fundo e cores
-
-| Campo | Descrição |
-|---|---|
-| `fundo.cores` | uma cor = sólido; duas ou mais = degradê |
-| `fundo.angulo` | direção do degradê em graus (padrão 135) |
-| `fundo.imagem` | `.png`, `.jpg`, `.gif` ou `.webp` |
-| `fundo.ajuste` | `cobrir` (corta as sobras) ou `conter` |
-| `fundo.escurecer` | 0 a 1, camada escura sobre a imagem (padrão 0.45) |
-| `fundo.transparente` | `true` remove o fundo |
-| `cores.texto`, `cores.titulo`, `cores.destaque`, `cores.borda` | qualquer cor CSS |
-
-Caminhos de imagem e fonte são relativos à pasta do arquivo de configuração.
-Prefira arquivos pequenos: eles são embutidos no SVG.
-
-### Métricas
-
-| Campo | Valores |
-|---|---|
-| `metricas.formato` | `lista`, `grade`, `oculto` |
-| `metricas.itens` | `contribuicoes`, `commits`, `prs`, `issues`, `repos`, `estrelas`, `seguidores` (na ordem desejada) |
-
-### Linguagens
-
-| Campo | Padrão | Valores |
-|---|---|---|
-| `linguagens.formato` | `barra` | `barra`, `barras`, `rosca`, `pizza`, `blocos`, `lista`, `oculto` |
-| `linguagens.max` | 6 | quantidade exibida |
-| `linguagens.agruparOutras` | `true` | soma o restante em "Outras" |
-| `linguagens.ignorar` | `[]` | nomes de linguagens |
-| `linguagens.ignorarRepos` | `[]` | nomes de repositórios |
-| `linguagens.cores` | conforme tema | `oficiais`, `tema` ou lista de cores |
-
-Com `agruparOutras: false`, os percentuais consideram apenas as linguagens exibidas.
-
-## Testar localmente
-
-Requer Node 20 ou superior.
-
-```bash
-node src/gerar.mjs --demo --saida previa.svg   # sua configuração, dados fictícios
-node exemplos/gerar.mjs                        # regenera a galeria
-node --test test/*.test.mjs
+```html
+<img src="data/status.svg" alt="My GitHub stats" />
 ```
 
-## Privacidade
+The card only changes when you run the workflow. To refresh it automatically, add a `schedule` trigger.
 
-A consulta lê apenas repositórios **públicos** e ignora forks. O total de contribuições segue a
-configuração de contribuições privadas do seu perfil.
+## Examples
 
-## Créditos
+Copy any of these into your `status.config.json`. Previews use demo data.
 
-A ideia surgiu a partir do [VasuLabs/github-profile-status](https://github.com/VasuLabs/github-profile-status),
-que gera dados de perfil com GitHub Actions.
+> Configuration keys are in Portuguese. The [reference](#configuration) below explains each one.
 
-## Licença
+### Sunset (default theme)
+
+![Sunset (default theme)](exemplos/en/sunset.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "idioma": "en",
+  "tema": "sunset",
+  "metricas": {"itens": ["contribuicoes", "commits", "prs", "repos"]},
+  "linguagens": {"formato": "barra"}
+}
+```
+
+</details>
+
+### Background image and pie chart
+
+![Background image and pie chart](exemplos/en/imagem-de-fundo.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "idioma": "en",
+  "tema": "sunset",
+  "fundo": {"imagem": "data/fundo.jpg", "escurecer": 0.4},
+  "cores": {"destaque": "#ffd29d", "titulo": "#ffd29d"},
+  "metricas": {"formato": "grade", "itens": ["contribuicoes", "commits"]},
+  "linguagens": {
+    "formato": "pizza",
+    "max": 4,
+    "cores": ["#ffd29d", "#ff8fab", "#c77dff", "#7bdff2", "#b8f2e6"]
+  }
+}
+```
+
+</details>
+
+Add your image to the repository as `data/fundo.jpg`, or point `fundo.imagem` to another file.
+
+### Dark theme with bars
+
+![Dark theme with bars](exemplos/en/escuro-barras.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "idioma": "en",
+  "tema": "escuro",
+  "metricas": {"formato": "grade", "itens": ["commits", "prs", "estrelas", "repos"]},
+  "linguagens": {"formato": "barras", "max": 5}
+}
+```
+
+</details>
+
+### Dracula with donut chart
+
+![Dracula with donut chart](exemplos/en/dracula-rosca.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "idioma": "en",
+  "tema": "dracula",
+  "titulo": "Where I code",
+  "metricas": {"formato": "oculto"},
+  "linguagens": {"formato": "rosca", "max": 5}
+}
+```
+
+</details>
+
+### Light, horizontal, with blocks
+
+![Light, horizontal, with blocks](exemplos/en/claro-horizontal.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "idioma": "en",
+  "tema": "claro",
+  "layout": "horizontal",
+  "metricas": {
+    "itens": ["contribuicoes", "commits", "prs", "issues", "estrelas", "seguidores"]
+  },
+  "linguagens": {"formato": "blocos", "max": 4}
+}
+```
+
+</details>
+
+### Transparent and compact
+
+![Transparent and compact](exemplos/en/transparente-compacto.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "idioma": "en",
+  "tema": "transparente",
+  "titulo": "",
+  "tamanho": {"largura": 320, "margem": 16},
+  "fonte": {"familia": "Consolas, Menlo, monospace", "tamanho": 12},
+  "metricas": {"formato": "oculto"},
+  "linguagens": {"formato": "lista", "max": 6},
+  "mostrarData": false
+}
+```
+
+</details>
+
+### Custom font
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "tema": "escuro",
+  "idioma": "en",
+  "fonte": {"arquivo": "data/fonte.woff2", "tamanho": 14}
+}
+```
+
+</details>
+
+Add your font file as `data/fonte.woff2`. Check that its license allows redistribution.
+
+### Every option
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "tema": "sunset",
+  "idioma": "en",
+  "titulo": "My stats",
+  "layout": "vertical",
+  "tamanho": {"largura": 480, "escala": 1, "margem": 24, "raio": 12},
+  "fonte": {"familia": "Segoe UI, Ubuntu, sans-serif", "tamanho": 14, "arquivo": null},
+  "fundo": {
+    "cores": ["#ff6a00", "#f720db"],
+    "angulo": 135,
+    "imagem": null,
+    "ajuste": "cobrir",
+    "escurecer": 0.45,
+    "transparente": false
+  },
+  "cores": {
+    "texto": "#ffffff",
+    "titulo": "#ffffff",
+    "destaque": "#ffffff",
+    "borda": null
+  },
+  "metricas": {
+    "formato": "lista",
+    "itens": [
+      "contribuicoes",
+      "commits",
+      "prs",
+      "issues",
+      "repos",
+      "estrelas",
+      "seguidores"
+    ]
+  },
+  "linguagens": {
+    "formato": "barra",
+    "max": 6,
+    "agruparOutras": true,
+    "ignorar": [],
+    "ignorarRepos": [],
+    "cores": "tema"
+  },
+  "mostrarData": true,
+  "fusoHorario": "America/Sao_Paulo"
+}
+```
+
+</details>
+
+### Multiple cards
+
+Repeat the step with a different configuration and output file:
+
+```yaml
+      - uses: RodrigoGalvao9/status-card@v1
+        with:
+          config: stats.config.json
+          saida: data/stats.svg
+
+      - uses: RodrigoGalvao9/status-card@v1
+        with:
+          config: languages.config.json
+          saida: data/languages.svg
+```
+
+## Action inputs
+
+| Input | Description | Default |
+|---|---|---|
+| `config` | Path to the configuration file | `status.config.json` |
+| `saida` | Path of the generated SVG | `data/status.svg` |
+| `usuario` | GitHub user | repository owner |
+| `token` | Token for the GraphQL API | the workflow token |
+| `demo` | `"true"` renders demo data | `false` |
+
+## Configuration
+
+Every field is optional. Your values override the theme.
+
+### General
+
+| Key | Meaning | Default | Values |
+|---|---|---|---|
+| `tema` | theme | `sunset` | `sunset`, `escuro` (dark), `claro` (light), `dracula`, `transparente` |
+| `idioma` | language | `pt` | `pt`, `en` |
+| `titulo` | title | by language | any text; `""` hides it |
+| `layout` | layout | `vertical` | `vertical`, `horizontal` |
+| `mostrarData` | show update date | `true` | `true`, `false` |
+| `fusoHorario` | time zone of that date | `America/Sao_Paulo` | IANA name |
+
+### Size and font
+
+| Key | Meaning | Default |
+|---|---|---|
+| `tamanho.largura` | width, at least 300 (600 if horizontal) | 480 (760 if horizontal) |
+| `tamanho.escala` | scales the whole card | 1 |
+| `tamanho.margem` | padding | 24 |
+| `tamanho.raio` | corner radius | 12 |
+| `fonte.familia` | font family installed on the viewer's device | Segoe UI, Ubuntu… |
+| `fonte.tamanho` | base font size | 14 |
+| `fonte.arquivo` | `.woff2`, `.woff`, `.ttf` or `.otf` file embedded in the card | none |
+
+### Background and colors
+
+| Key | Meaning |
+|---|---|
+| `fundo.cores` | one color is solid; two or more make a gradient |
+| `fundo.angulo` | gradient angle in degrees (default 135) |
+| `fundo.imagem` | `.png`, `.jpg`, `.gif` or `.webp` image |
+| `fundo.ajuste` | `cobrir` (cover) or `conter` (contain) |
+| `fundo.escurecer` | dark overlay on the image, 0 to 1 (default 0.45) |
+| `fundo.transparente` | `true` removes the background color |
+| `cores.texto` | text color |
+| `cores.titulo` | title color |
+| `cores.destaque` | accent color |
+| `cores.borda` | border color |
+
+Image and font paths are relative to the configuration file. Both are embedded in the SVG, so keep them small.
+
+### Metrics
+
+| Key | Values |
+|---|---|
+| `metricas.formato` | `lista` (list), `grade` (grid), `oculto` (hidden) |
+| `metricas.itens` | in display order: `contribuicoes` (contributions), `commits`, `prs`, `issues`, `repos`, `estrelas` (stars), `seguidores` (followers) |
+
+### Languages
+
+| Key | Meaning | Default |
+|---|---|---|
+| `linguagens.formato` | `barra` (stacked bar), `barras` (bars), `rosca` (donut), `pizza` (pie), `blocos` (blocks), `lista` (list), `oculto` (hidden) | `barra` |
+| `linguagens.max` | how many languages to show | 6 |
+| `linguagens.agruparOutras` | group the rest as "Other" | `true` |
+| `linguagens.ignorar` | language names to skip | `[]` |
+| `linguagens.ignorarRepos` | repository names to skip | `[]` |
+| `linguagens.cores` | `oficiais` (GitHub colors), `tema` (accent shades) or a list of colors | by theme |
+
+With `agruparOutras: false`, percentages consider only the languages shown.
+
+## Privacy
+
+Only **public** repositories are listed and measured, and forks are ignored. The contribution total follows
+the private contributions setting of your profile.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Credits
+
+The idea came from [VasuLabs/github-profile-status](https://github.com/VasuLabs/github-profile-status),
+which generates profile data with GitHub Actions.
+
+## License
 
 [MIT](LICENSE)
