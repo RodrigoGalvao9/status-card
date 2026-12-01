@@ -1,20 +1,28 @@
-name: Testes
+
+name: Tests
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  testes:
+  tests:
+    name: Automated Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: node --test test/*.test.mjs
-      # exercita a própria action sem depender de token
-      - uses: ./
+
+      - name: Run tests
+        run: node --test test/*.test.mjs
+
+      # Test the action itself without requiring a token
+      - name: Test GitHub Action
+        uses: ./
         with:
           demo: "true"
           saida: ${{ runner.temp }}/status.svg
