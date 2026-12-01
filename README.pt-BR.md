@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: RodrigoGalvao9/status-card@v1
+      - uses: RodrigoGalvao9/status-card@v1.0.0
 
       - name: Commitar se mudou
         run: |
@@ -245,12 +245,12 @@ Coloque o arquivo como `data/fonte.woff2` e confira se a licença permite redist
 Para ter vários cards, repita o passo com outro `config` e outra `saida`:
 
 ```yaml
-      - uses: RodrigoGalvao9/status-card@v1
+      - uses: RodrigoGalvao9/status-card@v1.0.0
         with:
           config: status.config.json
           saida: data/status.svg
 
-      - uses: RodrigoGalvao9/status-card@v1
+      - uses: RodrigoGalvao9/status-card@v1.0.0
         with:
           config: linguagens.config.json
           saida: data/linguagens.svg
