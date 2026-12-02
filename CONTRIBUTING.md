@@ -28,7 +28,7 @@ node exemplos/gerar.mjs                        # rebuilds every example card
 |---|---|
 | `action.yml` | composite action definition and inputs |
 | `src/gerar.mjs` | entry point |
-| `src/dados.mjs` | GitHub GraphQL query |
+| `src/dados.mjs` | GitHub GraphQL queries (own repositories, `repositorios.extras`) |
 | `src/card.mjs` | SVG rendering |
 | `src/temas.mjs` | themes, defaults and translated labels |
 | `src/demo.json` | demo data |

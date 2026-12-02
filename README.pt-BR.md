@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: RodrigoGalvao9/status-card@v1.0.0
+      - uses: RodrigoGalvao9/status-card@v1.1.0
 
       - name: Commitar se mudou
         run: |
@@ -245,12 +245,12 @@ Coloque o arquivo como `data/fonte.woff2` e confira se a licença permite redist
 Para ter vários cards, repita o passo com outro `config` e outra `saida`:
 
 ```yaml
-      - uses: RodrigoGalvao9/status-card@v1.0.0
+      - uses: RodrigoGalvao9/status-card@v1.1.0
         with:
           config: status.config.json
           saida: data/status.svg
 
-      - uses: RodrigoGalvao9/status-card@v1.0.0
+      - uses: RodrigoGalvao9/status-card@v1.1.0
         with:
           config: linguagens.config.json
           saida: data/linguagens.svg
@@ -317,6 +317,29 @@ Prefira arquivos pequenos: eles são embutidos no SVG.
 | `metricas.formato` | `lista`, `grade`, `oculto` |
 | `metricas.itens` | `contribuicoes`, `commits`, `prs`, `issues`, `repos`, `estrelas`, `seguidores` (na ordem desejada) |
 
+### Repositórios
+
+Por padrão, só os seus repositórios **públicos** entram (linguagens, estrelas e contagem de repositórios), e forks ficam de fora.
+Estas opções acrescentam mais:
+
+| Campo | Significado | Padrão |
+|---|---|---|
+| `repositorios.extras` | lista de `"dono/repositorio"` para incluir. Serve para repositórios de organizações e forks | `[]` |
+| `repositorios.organizacoes` | `true` inclui também todos os repositórios públicos das organizações de que você participa e onde você é colaborador | `false` |
+
+```json
+{
+  "repositorios": {
+    "extras": ["organizacao/repositorio-da-organizacao", "organizacao/repositorio-da-organizacao2"]
+  }
+}
+```
+
+Prefira `extras`. Com `organizacoes: true`, entra o código de **todos** da organização, inclusive repositórios em que você nunca mexeu.
+Repositórios privados são sempre ignorados, e um nome que não existe ou não pode ser lido interrompe a execução com erro.
+`linguagens.ignorarRepos` também aceita `"dono/repositorio"`. As métricas de commits, PRs e issues vêm das contribuições do perfil e
+já seguem as regras do GitHub para organizações e forks.
+
 ### Linguagens
 
 | Campo | Padrão | Valores |
@@ -342,7 +365,7 @@ node --test test/*.test.mjs
 
 ## Privacidade
 
-A consulta lê apenas repositórios **públicos** e ignora forks. O total de contribuições segue a
+A consulta lê apenas repositórios **públicos**. Forks e repositórios de organizações só entram se você pedir (veja [Repositórios](#repositórios)). O total de contribuições segue a
 configuração de contribuições privadas do seu perfil.
 
 ## Contribuindo

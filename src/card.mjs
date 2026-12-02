@@ -33,7 +33,7 @@ function embutir(pastaBase, arquivo, tipos) {
 function agruparLinguagens(repos, opcoes, rotuloOutras) {
   const mapa = new Map();
   for (const repo of repos) {
-    if (opcoes.ignorarRepos.includes(repo.nome)) continue;
+    if (opcoes.ignorarRepos.some((r) => r === repo.nome || r.toLowerCase() === repo.completo?.toLowerCase())) continue;
     for (const { nome, cor, bytes } of repo.linguagens) {
       if (opcoes.ignorar.includes(nome)) continue;
       const atual = mapa.get(nome) ?? { nome, cor, bytes: 0 };

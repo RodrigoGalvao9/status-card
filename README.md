@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: RodrigoGalvao9/status-card@v1.0.0
+      - uses: RodrigoGalvao9/status-card@v1.1.0
 
       - name: Commit if changed
         run: |
@@ -261,12 +261,12 @@ Add your font file as `data/fonte.woff2`. Check that its license allows redistri
 Repeat the step with a different configuration and output file:
 
 ```yaml
-      - uses: RodrigoGalvao9/status-card@v1.0.0
+      - uses: RodrigoGalvao9/status-card@v1.1.0
         with:
           config: stats.config.json
           saida: data/stats.svg
 
-      - uses: RodrigoGalvao9/status-card@v1.0.0
+      - uses: RodrigoGalvao9/status-card@v1.1.0
         with:
           config: languages.config.json
           saida: data/languages.svg
@@ -333,6 +333,29 @@ Image and font paths are relative to the configuration file. Both are embedded i
 | `metricas.formato` | `lista` (list), `grade` (grid), `oculto` (hidden) |
 | `metricas.itens` | in display order: `contribuicoes` (contributions), `commits`, `prs`, `issues`, `repos`, `estrelas` (stars), `seguidores` (followers) |
 
+### Repositories
+
+By default only your own **public** repositories are listed and measured (languages, stars and the repository count),
+and forks are ignored. These options add more:
+
+| Key | Meaning | Default |
+|---|---|---|
+| `repositorios.extras` | list of `"owner/repository"` to include. Works for organization repositories and forks | `[]` |
+| `repositorios.organizacoes` | `true` also lists every public repository of the organizations you belong to, and repositories where you are a collaborator | `false` |
+
+```json
+{
+  "repositorios": {
+    "extras": ["organizacao/repositorio-da-organizacao", "organizacao/repositorio-da-organizacao2"]
+  }
+}
+```
+
+Prefer `extras`. `organizacoes: true` counts the code of **everyone** in the organization, including repositories you
+never touched. Private repositories are always skipped, and a name that does not exist or cannot be read stops the run
+with an error. `linguagens.ignorarRepos` also accepts `"owner/repository"`. The metrics for commits, pull requests and
+issues come from your profile contributions and already follow GitHub's rules for organizations and forks.
+
 ### Languages
 
 | Key | Meaning | Default |
@@ -348,7 +371,7 @@ With `agruparOutras: false`, percentages consider only the languages shown.
 
 ## Privacy
 
-Only **public** repositories are listed and measured, and forks are ignored. The contribution total follows
+Only **public** repositories are listed and measured. Forks and organization repositories are included only if you ask (see [Repositories](#repositories)). The contribution total follows
 the private contributions setting of your profile.
 
 ## Contributing

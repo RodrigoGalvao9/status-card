@@ -47,3 +47,10 @@ test('sem linguagens o card ainda é gerado', () => {
   const svg = montarCard({}, { ...dados, repos: [] });
   assert.doesNotMatch(svg, /Linguagens mais usadas|NaN/);
 });
+
+test('ignorarRepos aceita "dono/nome" sem diferenciar maiúsculas', () => {
+  const comDono = { ...dados, repos: dados.repos.map((r) => ({ ...r, completo: `Org/${r.nome}` })) };
+  const svg = montarCard({ linguagens: { ignorarRepos: ['org/projeto-api'], agruparOutras: false } }, comDono);
+  assert.doesNotMatch(svg, />C# /);
+  assert.match(svg, />Python /);
+});

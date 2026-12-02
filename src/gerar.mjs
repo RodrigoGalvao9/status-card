@@ -17,7 +17,7 @@ const config = JSON.parse(readFileSync(caminhoConfig, 'utf8'));
 
 const dados = demo
   ? JSON.parse(readFileSync(new URL('./demo.json', import.meta.url), 'utf8'))
-  : await buscarDados(process.env.USUARIO, process.env.GITHUB_TOKEN);
+  : await buscarDados(process.env.USUARIO, process.env.GITHUB_TOKEN, config.repositorios);
 
 // imagem e fonte são resolvidas a partir da pasta do arquivo de configuração
 const svg = montarCard(config, dados, { pastaBase: dirname(resolve(caminhoConfig)), demo });

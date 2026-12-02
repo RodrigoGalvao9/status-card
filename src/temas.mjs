@@ -32,6 +32,7 @@ export const padrao = {
   fonte: { familia: 'Segoe UI, Ubuntu, Helvetica, Arial, sans-serif', tamanho: 14, arquivo: null },
   fundo: { cores: [], angulo: 135, imagem: null, ajuste: 'cobrir', escurecer: 0.45, transparente: false },
   cores: {},
+  repositorios: { organizacoes: false, extras: [] },
   metricas: { formato: 'lista', itens: ['contribuicoes', 'commits', 'prs', 'repos'] },
   linguagens: { formato: 'barra', max: 6, agruparOutras: true, ignorar: [], ignorarRepos: [], cores: 'oficiais' },
   mostrarData: true,
