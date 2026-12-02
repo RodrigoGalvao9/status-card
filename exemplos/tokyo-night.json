@@ -1,0 +1,14 @@
+{
+  "tema": "tokyo-night",
+  "idioma": "pt",
+  "layout": "horizontal",
+  "tamanho": { "densidade": "compacta" },
+  "metricas": {
+    "formato": "grade",
+    "itens": ["contribuicoes", "commits", "estrelas", "repos"]
+  },
+  "linguagens": {
+    "formato": "blocos",
+    "max": 4
+  }
+}

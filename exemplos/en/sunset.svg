@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="358" viewBox="0 0 480 358" role="img" aria-label="My stats">
-<defs><clipPath id="recorte"><rect width="480" height="358" rx="12"/></clipPath><linearGradient id="fundo" x1="0.15" y1="0.15" x2="0.85" y2="0.85"><stop offset="0" stop-color="#ff6a00"/><stop offset="1" stop-color="#f720db"/></linearGradient></defs>
-<g clip-path="url(#recorte)"><rect width="480" height="358" fill="url(#fundo)"/></g>
+<defs><clipPath id="clip"><rect width="480" height="358" rx="12"/></clipPath><linearGradient id="background" x1="0.15" y1="0.15" x2="0.85" y2="0.85"><stop offset="0" stop-color="#ff6a00"/><stop offset="1" stop-color="#f720db"/></linearGradient></defs>
+<g clip-path="url(#clip)"><rect width="480" height="358" fill="url(#background)"/></g>
 
 <g fill="#ffffff" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="14">
 <text x="24" y="43.6" font-size="20.3" font-weight="700" fill="#ffffff">My stats</text>

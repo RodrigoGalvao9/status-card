@@ -142,6 +142,64 @@ Add your image to the repository as `data/fundo.jpg`, or point `fundo.imagem` to
 
 </details>
 
+### Nord with activity metrics and a donut chart
+
+![Nord theme with a donut chart](exemplos/en/nord.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "tema": "nord",
+  "idioma": "en",
+  "titulo": "Activity and languages",
+  "metricas": {"formato": "grade", "itens": ["contribuicoes", "commits", "prs", "seguidores"]},
+  "linguagens": {"formato": "rosca", "max": 5}
+}
+```
+
+</details>
+
+### Gruvbox with a monospace font and bars
+
+![Gruvbox theme with a monospace font](exemplos/en/gruvbox.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "tema": "gruvbox",
+  "idioma": "en",
+  "fonte": {"preset": "mono"},
+  "metricas": {"formato": "lista", "itens": ["commits", "estrelas", "repos"]},
+  "linguagens": {"formato": "barras", "max": 5}
+}
+```
+
+</details>
+
+### Tokyo Night, horizontal and compact
+
+![Tokyo Night horizontal compact card](exemplos/en/tokyo-night.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "tema": "tokyo-night",
+  "idioma": "en",
+  "layout": "horizontal",
+  "tamanho": {"densidade": "compacta"},
+  "metricas": {"formato": "grade", "itens": ["contribuicoes", "commits", "estrelas", "repos"]},
+  "linguagens": {"formato": "blocos", "max": 4}
+}
+```
+
+</details>
+
 ### Light, horizontal, with blocks
 
 ![Light, horizontal, with blocks](exemplos/en/claro-horizontal.svg)
@@ -201,6 +259,49 @@ Add your image to the repository as `data/fundo.jpg`, or point `fundo.imagem` to
 </details>
 
 Add your font file as `data/fonte.woff2`. Check that its license allows redistribution.
+
+### Compact typography and border styling
+
+![Compact card with monospace typography](exemplos/en/tipografia-compacta.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "tema": "nord",
+  "idioma": "en",
+  "titulo": "My engineering stats",
+  "tamanho": {"largura": 420, "margem": 18, "raio": 16, "larguraBorda": 2, "densidade": "compacta"},
+  "fonte": {"preset": "mono", "tamanho": 12},
+  "metricas": {"formato": "grade", "itens": ["contribuicoes", "commits", "prs", "repos"]},
+  "linguagens": {"formato": "lista", "max": 4}
+}
+```
+
+</details>
+
+### Horizontal gradient dashboard
+
+![Horizontal dashboard with a custom gradient](exemplos/en/painel-degrade.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "tema": "sunset",
+  "idioma": "en",
+  "titulo": "My activity dashboard",
+  "layout": "horizontal",
+  "fundo": {"cores": ["#102a43", "#243b53", "#486581"], "angulo": 45},
+  "cores": {"texto": "#f0f4f8", "titulo": "#bcccdc", "destaque": "#ffb86c", "borda": "#627d98"},
+  "metricas": {"formato": "grade", "itens": ["contribuicoes", "commits", "estrelas", "repos"]},
+  "linguagens": {"formato": "rosca", "max": 4}
+}
+```
+
+</details>
 
 ### Every option
 
@@ -290,7 +391,7 @@ Every field is optional. Your values override the theme.
 
 | Key | Meaning | Default | Values |
 |---|---|---|---|
-| `tema` | theme | `sunset` | `sunset`, `escuro` (dark), `claro` (light), `dracula`, `transparente` |
+| `tema` | theme | `sunset` | `sunset`, `escuro` (dark), `claro` (light), `dracula`, `nord`, `gruvbox`, `tokyo-night`, `transparente` |
 | `idioma` | language | `pt` | `pt`, `en` |
 | `titulo` | title | by language | any text; `""` hides it |
 | `layout` | layout | `vertical` | `vertical`, `horizontal` |
@@ -301,23 +402,29 @@ Every field is optional. Your values override the theme.
 
 | Key | Meaning | Default |
 |---|---|---|
-| `tamanho.largura` | width, at least 300 (600 if horizontal) | 480 (760 if horizontal) |
-| `tamanho.escala` | scales the whole card | 1 |
-| `tamanho.margem` | padding | 24 |
-| `tamanho.raio` | corner radius | 12 |
+| `tamanho.largura` | width, 300–4096 (at least 600 if horizontal) | 480 (760 if horizontal) |
+| `tamanho.escala` | scales the whole card, from 0.25 to 4 | 1 |
+| `tamanho.margem` | padding, from 0 to 128 | 24 |
+| `tamanho.raio` | corner radius, from 0 to 256 | 12 |
+| `tamanho.larguraBorda` | border width, from 0 to 8; set to 0 to hide it | 1 |
+| `tamanho.densidade` | `normal` or `compacta` (reduced vertical spacing) | `normal` |
+| `fonte.preset` | `sans`, `serif` or `mono` system font stack | none |
 | `fonte.familia` | font family installed on the viewer's device | Segoe UI, Ubuntu… |
-| `fonte.tamanho` | base font size | 14 |
+| `fonte.tamanho` | base font size, from 8 to 48 | 14 |
 | `fonte.arquivo` | `.woff2`, `.woff`, `.ttf` or `.otf` file embedded in the card | none |
+
+The `nord`, `gruvbox` and `tokyo-night` themes join `sunset`, `escuro`, `claro`, `dracula` and `transparente`.
+When set, `fonte.preset` chooses the family stack; a supplied `fonte.arquivo` still takes precedence.
 
 ### Background and colors
 
 | Key | Meaning |
 |---|---|
 | `fundo.cores` | one color is solid; two or more make a gradient |
-| `fundo.angulo` | gradient angle in degrees (default 135) |
+| `fundo.angulo` | gradient angle from 0 to 360 degrees (default 135) |
 | `fundo.imagem` | `.png`, `.jpg`, `.gif` or `.webp` image |
 | `fundo.ajuste` | `cobrir` (cover) or `conter` (contain) |
-| `fundo.escurecer` | dark overlay on the image, 0 to 1 (default 0.45) |
+| `fundo.escurecer` | dark overlay on the image, from 0 to 1 (default 0.45) |
 | `fundo.transparente` | `true` removes the background color |
 | `cores.texto` | text color |
 | `cores.titulo` | title color |
@@ -361,7 +468,7 @@ issues come from your profile contributions and already follow GitHub's rules fo
 | Key | Meaning | Default |
 |---|---|---|
 | `linguagens.formato` | `barra` (stacked bar), `barras` (bars), `rosca` (donut), `pizza` (pie), `blocos` (blocks), `lista` (list), `oculto` (hidden) | `barra` |
-| `linguagens.max` | how many languages to show | 6 |
+| `linguagens.max` | how many languages to show, from 1 to 50 | 6 |
 | `linguagens.agruparOutras` | group the rest as "Other" | `true` |
 | `linguagens.ignorar` | language names to skip | `[]` |
 | `linguagens.ignorarRepos` | repository names to skip | `[]` |

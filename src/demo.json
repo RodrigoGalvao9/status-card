@@ -1,5 +1,5 @@
 {
-  "metricas": {
+  "metrics": {
     "contribuicoes": 1234,
     "commits": 612,
     "prs": 34,
@@ -8,31 +8,31 @@
     "estrelas": 58,
     "seguidores": 47
   },
-  "repos": [
+  "repositories": [
     {
-      "nome": "projeto-api",
-      "estrelas": 30,
-      "linguagens": [
-        { "nome": "C#", "cor": "#178600", "bytes": 52000 },
-        { "nome": "Dockerfile", "cor": "#384d54", "bytes": 900 }
+      "name": "projeto-api",
+      "stars": 30,
+      "languages": [
+        { "name": "C#", "color": "#178600", "bytes": 52000 },
+        { "name": "Dockerfile", "color": "#384d54", "bytes": 900 }
       ]
     },
     {
-      "nome": "projeto-agentes",
-      "estrelas": 18,
-      "linguagens": [
-        { "nome": "Python", "cor": "#3572A5", "bytes": 34000 },
-        { "nome": "Jupyter Notebook", "cor": "#DA5B0B", "bytes": 12000 }
+      "name": "projeto-agentes",
+      "stars": 18,
+      "languages": [
+        { "name": "Python", "color": "#3572A5", "bytes": 34000 },
+        { "name": "Jupyter Notebook", "color": "#DA5B0B", "bytes": 12000 }
       ]
     },
     {
-      "nome": "projeto-web",
-      "estrelas": 10,
-      "linguagens": [
-        { "nome": "TypeScript", "cor": "#3178c6", "bytes": 21000 },
-        { "nome": "JavaScript", "cor": "#f1e05a", "bytes": 13000 },
-        { "nome": "HTML", "cor": "#e34c26", "bytes": 7000 },
-        { "nome": "CSS", "cor": "#663399", "bytes": 5000 }
+      "name": "projeto-web",
+      "stars": 10,
+      "languages": [
+        { "name": "TypeScript", "color": "#3178c6", "bytes": 21000 },
+        { "name": "JavaScript", "color": "#f1e05a", "bytes": 13000 },
+        { "name": "HTML", "color": "#e34c26", "bytes": 7000 },
+        { "name": "CSS", "color": "#663399", "bytes": 5000 }
       ]
     }
   ]

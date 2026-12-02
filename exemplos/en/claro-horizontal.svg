@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="259" viewBox="0 0 760 259" role="img" aria-label="My stats">
-<defs><clipPath id="recorte"><rect width="760" height="259" rx="12"/></clipPath></defs>
-<g clip-path="url(#recorte)"><rect width="760" height="259" fill="#ffffff"/></g>
-<rect x="0.5" y="0.5" width="759" height="258" rx="12" fill="none" stroke="#d0d7de"/>
+<defs><clipPath id="clip"><rect width="760" height="259" rx="12"/></clipPath></defs>
+<g clip-path="url(#clip)"><rect width="760" height="259" fill="#ffffff"/></g>
+<rect x="0.5" y="0.5" width="759" height="258" rx="12" fill="none" stroke="#d0d7de" stroke-width="1"/>
 <g fill="#24292f" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="14">
 <text x="24" y="43.6" font-size="20.3" font-weight="700" fill="#0969da">My stats</text>
 <text x="24" y="73" >Contributions (last year)</text>

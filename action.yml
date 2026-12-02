@@ -25,7 +25,7 @@ runs:
   using: composite
   steps:
     - shell: bash
-      # entradas vão por variável de ambiente, nunca interpoladas no comando
+      # Pass inputs through environment variables; never interpolate them into the command.
       env:
         CONFIG: ${{ inputs.config }}
         SAIDA: ${{ inputs.saida }}

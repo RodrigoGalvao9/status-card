@@ -1,270 +1,298 @@
 import { readFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
-import { padrao, temas, textos } from './temas.mjs';
+import { defaults, fontPresets, themes, translations } from './temas.mjs';
 
-const tiposImagem = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' };
-const tiposFonte = { '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' };
-// usadas quando a linguagem não tem cor oficial e na fatia "Outras"
-const coresReserva = ['#8b949e', '#6e7681', '#b1bac4', '#484f58'];
+const imageMimeTypes = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' };
+const fontMimeTypes = { '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' };
+// Used when a language has no official color and for the "Other" segment.
+const fallbackColors = ['#8b949e', '#6e7681', '#b1bac4', '#484f58'];
 
-const escapar = (valor) => String(valor).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const num = (n) => Number(n.toFixed(2));
+const escapeXml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const formatNumber = (value) => Number(value.toFixed(2));
 
-// mescla objetos por chave; listas e valores simples são substituídos
-function mesclar(base, extra = {}) {
-  const resultado = { ...base };
-  for (const [chave, valor] of Object.entries(extra)) {
-    const ehObjeto = valor && typeof valor === 'object' && !Array.isArray(valor);
-    resultado[chave] = ehObjeto ? mesclar(base[chave] ?? {}, valor) : valor;
+// Merge objects by key; arrays and primitive values replace the base value.
+function mergeObjects(base, extra = {}) {
+  const result = { ...base };
+  for (const [key, value] of Object.entries(extra)) {
+    const isObject = value && typeof value === 'object' && !Array.isArray(value);
+    result[key] = isObject ? mergeObjects(base[key] ?? {}, value) : value;
   }
-  return resultado;
+  return result;
 }
 
-function validar(nome, valor, opcoes) {
-  if (!opcoes.includes(valor)) throw new Error(`${nome} inválido: "${valor}". Opções: ${opcoes.join(', ')}`);
+function validateOption(name, value, options) {
+  if (!options.includes(value)) throw new Error(`Invalid ${name}: "${value}". Options: ${options.join(', ')}`);
 }
 
-function embutir(pastaBase, arquivo, tipos) {
-  const tipo = tipos[extname(arquivo).toLowerCase()];
-  if (!tipo) throw new Error(`Formato não suportado: ${arquivo}. Use ${Object.keys(tipos).join(', ')}`);
-  return `data:${tipo};base64,${readFileSync(resolve(pastaBase, arquivo)).toString('base64')}`;
+function validateNumber(name, value, minimum, maximum, integer = false) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum || (integer && !Number.isInteger(value))) {
+    const format = integer ? 'an integer' : 'a number';
+    throw new Error(`${name} must be ${format} between ${minimum} and ${maximum}`);
+  }
 }
 
-function agruparLinguagens(repos, opcoes, rotuloOutras) {
-  const mapa = new Map();
-  for (const repo of repos) {
-    if (opcoes.ignorarRepos.some((r) => r === repo.nome || r.toLowerCase() === repo.completo?.toLowerCase())) continue;
-    for (const { nome, cor, bytes } of repo.linguagens) {
-      if (opcoes.ignorar.includes(nome)) continue;
-      const atual = mapa.get(nome) ?? { nome, cor, bytes: 0 };
-      atual.bytes += bytes;
-      mapa.set(nome, atual);
+function embedFile(baseDirectory, filePath, mimeTypes) {
+  if (typeof filePath !== 'string' || !filePath.trim()) throw new Error('File path must be a non-empty string');
+  const mimeType = mimeTypes[extname(filePath).toLowerCase()];
+  if (!mimeType) throw new Error(`Unsupported file format: ${filePath}. Use ${Object.keys(mimeTypes).join(', ')}`);
+  return `data:${mimeType};base64,${readFileSync(resolve(baseDirectory, filePath)).toString('base64')}`;
+}
+
+function groupLanguages(repositories, options, otherLabel) {
+  const grouped = new Map();
+  for (const repository of repositories) {
+    if (options.ignorarRepos.some((name) => name === repository.name || name.toLowerCase() === repository.fullName?.toLowerCase())) continue;
+    for (const { name, color, bytes } of repository.languages) {
+      if (options.ignorar.includes(name)) continue;
+      const current = grouped.get(name) ?? { name, color, bytes: 0 };
+      current.bytes += bytes;
+      grouped.set(name, current);
     }
   }
-  const ordenadas = [...mapa.values()].sort((a, b) => b.bytes - a.bytes);
-  const lista = ordenadas.slice(0, opcoes.max);
-  const resto = ordenadas.slice(opcoes.max).reduce((soma, l) => soma + l.bytes, 0);
-  if (opcoes.agruparOutras && resto > 0) lista.push({ nome: rotuloOutras, cor: coresReserva[0], bytes: resto });
-  const total = lista.reduce((soma, l) => soma + l.bytes, 0);
-  return lista.map((l) => ({ ...l, fracao: l.bytes / total }));
+  const sorted = [...grouped.values()].sort((a, b) => b.bytes - a.bytes);
+  const list = sorted.slice(0, options.max);
+  const remainder = sorted.slice(options.max).reduce((sum, language) => sum + language.bytes, 0);
+  if (options.agruparOutras && remainder > 0) list.push({ name: otherLabel, color: fallbackColors[0], bytes: remainder });
+  const total = list.reduce((sum, language) => sum + language.bytes, 0);
+  return list.map((language) => ({ ...language, fraction: language.bytes / total }));
 }
 
-export function montarCard(configUsuario, dados, { pastaBase = '.', demo = false, agora = new Date() } = {}) {
-  const nomeTema = configUsuario.tema ?? padrao.tema;
-  validar('tema', nomeTema, Object.keys(temas));
-  const config = mesclar(mesclar(padrao, temas[nomeTema]), configUsuario);
-  const { tamanho, fonte, fundo, cores, metricas, linguagens } = config;
+export function renderCard(userConfig, data, { baseDirectory = '.', demo = false, now = new Date() } = {}) {
+  const themeName = userConfig.tema ?? defaults.tema;
+  validateOption('tema', themeName, Object.keys(themes));
+  const config = mergeObjects(mergeObjects(defaults, themes[themeName]), userConfig);
+  const { tamanho: size, fonte: font, fundo: background, cores: colors, metricas: metricsConfig, linguagens: languagesConfig } = config;
 
-  validar('idioma', config.idioma, Object.keys(textos));
-  validar('layout', config.layout, ['vertical', 'horizontal']);
-  validar('metricas.formato', metricas.formato, ['lista', 'grade', 'oculto']);
-  validar('linguagens.formato', linguagens.formato, ['barra', 'barras', 'rosca', 'pizza', 'blocos', 'lista', 'oculto']);
-  validar('fundo.ajuste', fundo.ajuste, ['cobrir', 'conter']);
+  validateOption('idioma', config.idioma, Object.keys(translations));
+  validateOption('layout', config.layout, ['vertical', 'horizontal']);
+  validateOption('metricas.formato', metricsConfig.formato, ['lista', 'grade', 'oculto']);
+  validateOption('linguagens.formato', languagesConfig.formato, ['barra', 'barras', 'rosca', 'pizza', 'blocos', 'lista', 'oculto']);
+  validateOption('fundo.ajuste', background.ajuste, ['cobrir', 'conter']);
+  validateOption('tamanho.densidade', size.densidade, ['normal', 'compacta']);
+  if (font.preset != null) validateOption('fonte.preset', font.preset, Object.keys(fontPresets));
 
-  const t = textos[config.idioma];
-  const fs = fonte.tamanho;
-  const m = tamanho.margem;
+  validateNumber('fonte.tamanho', font.tamanho, 8, 48);
+  validateNumber('tamanho.escala', size.escala, 0.25, 4);
+  validateNumber('tamanho.margem', size.margem, 0, 128);
+  validateNumber('tamanho.raio', size.raio, 0, 256);
+  validateNumber('tamanho.larguraBorda', size.larguraBorda, 0, 8);
+  validateNumber('fundo.angulo', background.angulo, 0, 360);
+  validateNumber('fundo.escurecer', background.escurecer, 0, 1);
+  validateNumber('linguagens.max', languagesConfig.max, 1, 50, true);
+
+  const translation = translations[config.idioma];
+  const fontSize = font.tamanho;
+  const margin = size.margem;
+  const spacingFactor = size.densidade === 'compacta' ? 0.8 : 1;
   const horizontal = config.layout === 'horizontal';
-  const minimo = horizontal ? 600 : 300;
-  const largura = tamanho.largura ?? (horizontal ? 760 : 480);
-  if (largura < minimo) throw new Error(`tamanho.largura mínima no layout ${config.layout}: ${minimo}`);
+  const minimumWidth = horizontal ? 600 : 300;
+  const width = size.largura ?? (horizontal ? 760 : 480);
+  if (size.largura != null) validateNumber('tamanho.largura', width, 1, 4096);
+  if (width < minimumWidth) throw new Error(`tamanho.largura must be at least ${minimumWidth} for the ${config.layout} layout`);
 
-  // largura aproximada: o SVG não mede texto, então estimamos pelo número de caracteres
-  const medir = (texto, px = fs) => String(texto).length * px * 0.58;
-  const cortar = (texto, espaco, px = fs) => {
-    if (medir(texto, px) <= espaco) return String(texto);
-    return `${String(texto).slice(0, Math.max(1, Math.floor(espaco / (px * 0.58)) - 1))}…`;
+  // SVG does not measure text, so approximate its width by character count.
+  const measureText = (text, px = fontSize) => String(text).length * px * 0.58;
+  const truncateText = (text, availableSpace, px = fontSize) => {
+    if (measureText(text, px) <= availableSpace) return String(text);
+    return `${String(text).slice(0, Math.max(1, Math.floor(availableSpace / (px * 0.58)) - 1))}…`;
   };
 
-  const partes = [];
-  const texto = (x, y, conteudo, extra = '') => partes.push(`<text x="${num(x)}" y="${num(y)}" ${extra}>${escapar(conteudo)}</text>`);
-  const retangulo = (x, y, w, h, cor, extra = '') => partes.push(`<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" fill="${escapar(cor)}" ${extra}/>`);
+  const elements = [];
+  const addText = (x, y, content, attributes = '') => elements.push(`<text x="${formatNumber(x)}" y="${formatNumber(y)}" ${attributes}>${escapeXml(content)}</text>`);
+  const addRect = (x, y, rectWidth, rectHeight, color, attributes = '') => {
+    const element = `<rect x="${formatNumber(x)}" y="${formatNumber(y)}" width="${formatNumber(rectWidth)}" height="${formatNumber(rectHeight)}" fill="${escapeXml(color)}" ${attributes}/>`;
+    elements.push(element);
+  };
 
-  function desenharMetricas(x, y, w) {
-    const itens = metricas.itens.map((chave) => {
-      validar('item de metricas', chave, Object.keys(t.metricas));
-      return { rotulo: t.metricas[chave][0], curto: t.metricas[chave][1], valor: dados.metricas[chave].toLocaleString(t.local) };
+  function drawMetrics(x, y, availableWidth) {
+    const items = metricsConfig.itens.map((metricId) => {
+      validateOption('metricas item', metricId, Object.keys(translation.metrics));
+      return {
+        label: translation.metrics[metricId][0],
+        shortLabel: translation.metrics[metricId][1],
+        value: data.metrics[metricId].toLocaleString(translation.locale),
+      };
     });
 
-    if (metricas.formato === 'lista') {
-      itens.forEach((item, i) => {
-        const base = y + fs + i * fs * 1.85;
-        texto(x, base, cortar(item.rotulo, w - medir(item.valor) - 12));
-        texto(x + w, base, item.valor, `text-anchor="end" font-weight="700" fill="${escapar(cores.destaque)}"`);
+    if (metricsConfig.formato === 'lista') {
+      items.forEach((item, index) => {
+        const baseline = y + fontSize + index * fontSize * 1.85 * spacingFactor;
+        addText(x, baseline, truncateText(item.label, availableWidth - measureText(item.value) - 12));
+        addText(x + availableWidth, baseline, item.value, `text-anchor="end" font-weight="700" fill="${escapeXml(colors.destaque)}"`);
       });
-      return y + itens.length * fs * 1.85;
+      return y + items.length * fontSize * 1.85 * spacingFactor;
     }
 
-    const colunas = Math.max(1, Math.min(itens.length, Math.floor(w / (fs * 7.5))));
-    const celula = w / colunas;
-    const alturaLinha = fs * 4;
-    itens.forEach((item, i) => {
-      const centro = x + (i % colunas) * celula + celula / 2;
-      const topo = y + Math.floor(i / colunas) * alturaLinha;
-      texto(centro, topo + fs * 1.8, item.valor, `text-anchor="middle" font-weight="700" font-size="${num(fs * 1.8)}" fill="${escapar(cores.destaque)}"`);
-      texto(centro, topo + fs * 3.1, cortar(item.curto, celula - 8, fs * 0.85), `text-anchor="middle" font-size="${num(fs * 0.85)}"`);
+    const columns = Math.max(1, Math.min(items.length, Math.floor(availableWidth / (fontSize * 7.5))));
+    const cellWidth = availableWidth / columns;
+    const rowHeight = fontSize * 4 * spacingFactor;
+    items.forEach((item, index) => {
+      const center = x + (index % columns) * cellWidth + cellWidth / 2;
+      const top = y + Math.floor(index / columns) * rowHeight;
+      addText(center, top + fontSize * 1.8, item.value, `text-anchor="middle" font-weight="700" font-size="${formatNumber(fontSize * 1.8)}" fill="${escapeXml(colors.destaque)}"`);
+      addText(center, top + fontSize * 3.1, truncateText(item.shortLabel, cellWidth - 8, fontSize * 0.85), `text-anchor="middle" font-size="${formatNumber(fontSize * 0.85)}"`);
     });
-    return y + Math.ceil(itens.length / colunas) * alturaLinha;
+    return y + Math.ceil(items.length / columns) * rowHeight;
   }
 
-  function desenharLinguagens(x, y, w) {
-    const lista = agruparLinguagens(dados.repos, linguagens, t.outras);
-    if (!lista.length) return y;
+  function drawLanguages(x, y, availableWidth) {
+    const list = groupLanguages(data.repositories, languagesConfig, translation.other);
+    if (!list.length) return y;
 
-    lista.forEach((l, i) => {
-      l.opacidade = 1;
-      if (Array.isArray(linguagens.cores)) l.cor = linguagens.cores[i % linguagens.cores.length];
-      else if (linguagens.cores === 'tema') {
-        l.cor = cores.destaque;
-        l.opacidade = num(1 - i * (0.75 / lista.length));
-      } else l.cor ??= coresReserva[i % coresReserva.length];
+    list.forEach((language, index) => {
+      language.opacity = 1;
+      if (Array.isArray(languagesConfig.cores)) language.color = languagesConfig.cores[index % languagesConfig.cores.length];
+      else if (languagesConfig.cores === 'tema') {
+        language.color = colors.destaque;
+        language.opacity = formatNumber(1 - index * (0.75 / list.length));
+      } else language.color ??= fallbackColors[index % fallbackColors.length];
     });
-    const pintura = (l) => `fill-opacity="${l.opacidade}"`;
-    const percentual = (l) => `${(l.fracao * 100).toLocaleString(t.local, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+    const paint = (language) => `fill-opacity="${language.opacity}"`;
+    const formatPercentage = (language) => `${(language.fraction * 100).toLocaleString(translation.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
-    texto(x, y + fs, cortar(t.linguagens, w), `font-weight="700" fill="${escapar(cores.titulo)}"`);
-    y += fs * 2;
+    addText(x, y + fontSize, truncateText(translation.languages, availableWidth), `font-weight="700" fill="${escapeXml(colors.titulo)}"`);
+    y += fontSize * 2;
 
-    // legenda em quantas colunas couberem; devolve a altura ocupada
-    const legenda = (lx, ly, lw) => {
-      const necessario = Math.max(...lista.map((l) => medir(`${l.nome} ${percentual(l)}`))) + 28;
-      const colunas = Math.max(1, Math.floor(lw / necessario));
-      lista.forEach((l, i) => {
-        const cx = lx + (i % colunas) * (lw / colunas);
-        const base = ly + fs + Math.floor(i / colunas) * fs * 1.7;
-        partes.push(`<circle cx="${num(cx + 5)}" cy="${num(base - fs * 0.35)}" r="5" fill="${escapar(l.cor)}" ${pintura(l)}/>`);
-        texto(cx + 18, base, cortar(`${l.nome} ${percentual(l)}`, lw / colunas - 18));
+    // Fit the legend into as many columns as possible and return its height.
+    const drawLegend = (legendX, legendY, legendWidth) => {
+      const requiredWidth = Math.max(...list.map((language) => measureText(`${language.name} ${formatPercentage(language)}`))) + 28;
+      const columns = Math.max(1, Math.floor(legendWidth / requiredWidth));
+      list.forEach((language, index) => {
+        const columnX = legendX + (index % columns) * (legendWidth / columns);
+        const baseline = legendY + fontSize + Math.floor(index / columns) * fontSize * 1.7 * spacingFactor;
+        elements.push(`<circle cx="${formatNumber(columnX + 5)}" cy="${formatNumber(baseline - fontSize * 0.35)}" r="5" fill="${escapeXml(language.color)}" ${paint(language)}/>`);
+        addText(columnX + 18, baseline, truncateText(`${language.name} ${formatPercentage(language)}`, legendWidth / columns - 18));
       });
-      return Math.ceil(lista.length / colunas) * fs * 1.7;
+      return Math.ceil(list.length / columns) * fontSize * 1.7 * spacingFactor;
     };
 
-    switch (linguagens.formato) {
+    switch (languagesConfig.formato) {
       case 'barra': {
-        let inicio = x;
-        for (const l of lista) {
-          retangulo(inicio, y, l.fracao * w, 10, l.cor, pintura(l));
-          inicio += l.fracao * w;
+        let start = x;
+        for (const language of list) {
+          addRect(start, y, language.fraction * availableWidth, 10, language.color, paint(language));
+          start += language.fraction * availableWidth;
         }
-        return y + 20 + legenda(x, y + 20, w);
+        return y + 20 + drawLegend(x, y + 20, availableWidth);
       }
       case 'barras': {
-        const colunaNome = Math.min(w * 0.4, Math.max(...lista.map((l) => medir(l.nome))) + 10);
-        const espacoBarra = w - colunaNome - fs * 4.5;
-        lista.forEach((l, i) => {
-          const topo = y + i * fs * 1.8;
-          texto(x, topo + fs, cortar(l.nome, colunaNome - 6));
-          retangulo(x + colunaNome, topo + fs * 0.25, espacoBarra, fs * 0.75, cores.texto, 'rx="4" fill-opacity="0.15"');
-          retangulo(x + colunaNome, topo + fs * 0.25, l.fracao * espacoBarra, fs * 0.75, l.cor, `rx="4" ${pintura(l)}`);
-          texto(x + w, topo + fs, percentual(l), 'text-anchor="end"');
+        const nameColumnWidth = Math.min(availableWidth * 0.4, Math.max(...list.map((language) => measureText(language.name))) + 10);
+        const barWidth = availableWidth - nameColumnWidth - fontSize * 4.5;
+        list.forEach((language, index) => {
+          const top = y + index * fontSize * 1.8 * spacingFactor;
+          addText(x, top + fontSize, truncateText(language.name, nameColumnWidth - 6));
+          addRect(x + nameColumnWidth, top + fontSize * 0.25, barWidth, fontSize * 0.75, colors.texto, 'rx="4" fill-opacity="0.15"');
+          addRect(x + nameColumnWidth, top + fontSize * 0.25, language.fraction * barWidth, fontSize * 0.75, language.color, `rx="4" ${paint(language)}`);
+          addText(x + availableWidth, top + fontSize, formatPercentage(language), 'text-anchor="end"');
         });
-        return y + lista.length * fs * 1.8;
+        return y + list.length * fontSize * 1.8 * spacingFactor;
       }
       case 'rosca':
       case 'pizza': {
-        const diametro = Math.min(150, w * 0.4);
-        const espessura = linguagens.formato === 'pizza' ? diametro / 2 : diametro * 0.18;
-        const raio = (diametro - espessura) / 2;
-        const volta = 2 * Math.PI * raio;
-        const alturaLegenda = lista.length * fs * 1.7;
-        const altura = Math.max(diametro, alturaLegenda);
-        const cx = x + diametro / 2;
-        const cy = y + altura / 2;
-        let percorrido = 0;
-        for (const l of lista) {
-          partes.push(`<circle cx="${num(cx)}" cy="${num(cy)}" r="${num(raio)}" fill="none" stroke="${escapar(l.cor)}" stroke-opacity="${l.opacidade}" stroke-width="${num(espessura)}" stroke-dasharray="${num(l.fracao * volta)} ${num(volta)}" stroke-dashoffset="${num(-percorrido * volta)}" transform="rotate(-90 ${num(cx)} ${num(cy)})"/>`);
-          percorrido += l.fracao;
+        const diameter = Math.min(150, availableWidth * 0.4);
+        const thickness = languagesConfig.formato === 'pizza' ? diameter / 2 : diameter * 0.18;
+        const radius = (diameter - thickness) / 2;
+        const circumference = 2 * Math.PI * radius;
+        const legendHeight = list.length * fontSize * 1.7 * spacingFactor;
+        const height = Math.max(diameter, legendHeight);
+        const centerX = x + diameter / 2;
+        const centerY = y + height / 2;
+        let offset = 0;
+        for (const language of list) {
+          elements.push(`<circle cx="${formatNumber(centerX)}" cy="${formatNumber(centerY)}" r="${formatNumber(radius)}" fill="none" stroke="${escapeXml(language.color)}" stroke-opacity="${language.opacity}" stroke-width="${formatNumber(thickness)}" stroke-dasharray="${formatNumber(language.fraction * circumference)} ${formatNumber(circumference)}" stroke-dashoffset="${formatNumber(-offset * circumference)}" transform="rotate(-90 ${formatNumber(centerX)} ${formatNumber(centerY)})"/>`);
+          offset += language.fraction;
         }
-        lista.forEach((l, i) => {
-          const base = y + (altura - alturaLegenda) / 2 + fs + i * fs * 1.7;
-          const lx = x + diametro + 24;
-          partes.push(`<circle cx="${num(lx + 5)}" cy="${num(base - fs * 0.35)}" r="5" fill="${escapar(l.cor)}" ${pintura(l)}/>`);
-          texto(lx + 18, base, cortar(`${l.nome} ${percentual(l)}`, w - diametro - 42));
+        list.forEach((language, index) => {
+          const baseline = y + (height - legendHeight) / 2 + fontSize + index * fontSize * 1.7 * spacingFactor;
+          const legendX = x + diameter + 24;
+          elements.push(`<circle cx="${formatNumber(legendX + 5)}" cy="${formatNumber(baseline - fontSize * 0.35)}" r="5" fill="${escapeXml(language.color)}" ${paint(language)}/>`);
+          addText(legendX + 18, baseline, truncateText(`${language.name} ${formatPercentage(language)}`, availableWidth - diameter - 42));
         });
-        return y + altura;
+        return y + height;
       }
       case 'blocos': {
-        // 100 blocos = 100%; as sobras vão para as maiores frações decimais
-        const quantidades = lista.map((l) => Math.floor(l.fracao * 100));
-        const porSobra = lista.map((l, i) => [(l.fracao * 100) % 1, i]).sort((a, b) => b[0] - a[0]);
-        const faltam = 100 - quantidades.reduce((a, b) => a + b, 0);
-        for (let k = 0; k < faltam; k++) quantidades[porSobra[k % lista.length][1]]++;
-        const lado = w / 25;
-        let posicao = 0;
-        lista.forEach((l, i) => {
-          for (let k = 0; k < quantidades[i]; k++, posicao++) {
-            retangulo(x + (posicao % 25) * lado, y + Math.floor(posicao / 25) * lado, lado - 3, lado - 3, l.cor, `rx="3" ${pintura(l)}`);
+        // 100 blocks = 100%; distribute the remainder to the largest fractional parts.
+        const counts = list.map((language) => Math.floor(language.fraction * 100));
+        const remainderOrder = list.map((language, index) => [(language.fraction * 100) % 1, index]).sort((a, b) => b[0] - a[0]);
+        const remaining = 100 - counts.reduce((sum, count) => sum + count, 0);
+        for (let index = 0; index < remaining; index++) counts[remainderOrder[index % list.length][1]]++;
+        const blockSize = availableWidth / 25;
+        let position = 0;
+        list.forEach((language, index) => {
+          for (let count = 0; count < counts[index]; count++, position++) {
+            addRect(x + (position % 25) * blockSize, y + Math.floor(position / 25) * blockSize, blockSize - 3, blockSize - 3, language.color, `rx="3" ${paint(language)}`);
           }
         });
-        return y + 4 * lado + 8 + legenda(x, y + 4 * lado + 8, w);
+        return y + 4 * blockSize + 8 + drawLegend(x, y + 4 * blockSize + 8, availableWidth);
       }
       default:
-        return y + legenda(x, y, w);
+        return y + drawLegend(x, y, availableWidth);
     }
   }
 
-  let y = m;
-  const titulo = config.titulo ?? t.titulo;
-  if (titulo) {
-    texto(m, y + fs * 1.4, cortar(titulo, largura - 2 * m, fs * 1.45), `font-size="${num(fs * 1.45)}" font-weight="700" fill="${escapar(cores.titulo)}"`);
-    y += fs * 2.5;
+  let currentY = margin;
+  const title = config.titulo ?? translation.title;
+  if (title) {
+    addText(margin, currentY + fontSize * 1.4, truncateText(title, width - 2 * margin, fontSize * 1.45), `font-size="${formatNumber(fontSize * 1.45)}" font-weight="700" fill="${escapeXml(colors.titulo)}"`);
+    currentY += fontSize * 2.5 * spacingFactor;
   }
 
-  const temMetricas = metricas.formato !== 'oculto' && metricas.itens.length > 0;
-  const temLinguagens = linguagens.formato !== 'oculto';
-  const util = largura - 2 * m;
-  if (horizontal && temMetricas && temLinguagens) {
-    const coluna = (util - 32) / 2;
-    y = Math.max(desenharMetricas(m, y, coluna), desenharLinguagens(m + coluna + 32, y, coluna));
+  const hasMetrics = metricsConfig.formato !== 'oculto' && metricsConfig.itens.length > 0;
+  const hasLanguages = languagesConfig.formato !== 'oculto';
+  const contentWidth = width - 2 * margin;
+  if (horizontal && hasMetrics && hasLanguages) {
+    const columnWidth = (contentWidth - 32) / 2;
+    currentY = Math.max(drawMetrics(margin, currentY, columnWidth), drawLanguages(margin + columnWidth + 32, currentY, columnWidth));
   } else {
-    if (temMetricas) y = desenharMetricas(m, y, util) + (temLinguagens ? fs : 0);
-    if (temLinguagens) y = desenharLinguagens(m, y, util);
+    if (hasMetrics) currentY = drawMetrics(margin, currentY, contentWidth) + (hasLanguages ? fontSize * spacingFactor : 0);
+    if (hasLanguages) currentY = drawLanguages(margin, currentY, contentWidth);
   }
 
   if (config.mostrarData || demo) {
-    y += fs * 1.4;
-    const data = agora.toLocaleDateString(t.local, { timeZone: config.fusoHorario });
-    texto(largura - m, y, demo ? t.demo : `${t.atualizado} ${data}`, `text-anchor="end" font-size="${num(fs * 0.8)}" fill-opacity="0.8"`);
+    currentY += fontSize * 1.4 * spacingFactor;
+    const date = now.toLocaleDateString(translation.locale, { timeZone: config.fusoHorario });
+    addText(width - margin, currentY, demo ? translation.demo : `${translation.updated} ${date}`, `text-anchor="end" font-size="${formatNumber(fontSize * 0.8)}" fill-opacity="0.8"`);
   }
-  const altura = Math.ceil(y + m * 0.75);
+  const height = Math.ceil(currentY + margin * 0.75);
 
-  // o fundo é montado por último porque a altura depende do conteúdo
-  const definicoes = [`<clipPath id="recorte"><rect width="${largura}" height="${altura}" rx="${tamanho.raio}"/></clipPath>`];
-  const camadas = [];
-  if (!fundo.transparente) {
-    let preenchimento = fundo.cores[0] ?? '#000000';
-    if (fundo.cores.length > 1) {
-      const radianos = ((fundo.angulo - 90) * Math.PI) / 180;
-      const dx = Math.cos(radianos) / 2;
-      const dy = Math.sin(radianos) / 2;
-      const paradas = fundo.cores.map((cor, i) => `<stop offset="${num(i / (fundo.cores.length - 1))}" stop-color="${escapar(cor)}"/>`).join('');
-      definicoes.push(`<linearGradient id="fundo" x1="${num(0.5 - dx)}" y1="${num(0.5 - dy)}" x2="${num(0.5 + dx)}" y2="${num(0.5 + dy)}">${paradas}</linearGradient>`);
-      preenchimento = 'url(#fundo)';
+  // Draw the background last because the card height depends on its content.
+  const definitions = [`<clipPath id="clip"><rect width="${width}" height="${height}" rx="${size.raio}"/></clipPath>`];
+  const layers = [];
+  if (!background.transparente) {
+    let fill = background.cores[0] ?? '#000000';
+    if (background.cores.length > 1) {
+      const radians = ((background.angulo - 90) * Math.PI) / 180;
+      const dx = Math.cos(radians) / 2;
+      const dy = Math.sin(radians) / 2;
+      const stops = background.cores.map((color, index) => `<stop offset="${formatNumber(index / (background.cores.length - 1))}" stop-color="${escapeXml(color)}"/>`).join('');
+      definitions.push(`<linearGradient id="background" x1="${formatNumber(0.5 - dx)}" y1="${formatNumber(0.5 - dy)}" x2="${formatNumber(0.5 + dx)}" y2="${formatNumber(0.5 + dy)}">${stops}</linearGradient>`);
+      fill = 'url(#background)';
     }
-    camadas.push(`<rect width="${largura}" height="${altura}" fill="${escapar(preenchimento)}"/>`);
+    layers.push(`<rect width="${width}" height="${height}" fill="${escapeXml(fill)}"/>`);
   }
-  if (fundo.imagem) {
-    const modo = fundo.ajuste === 'cobrir' ? 'slice' : 'meet';
-    camadas.push(`<image href="${embutir(pastaBase, fundo.imagem, tiposImagem)}" width="${largura}" height="${altura}" preserveAspectRatio="xMidYMid ${modo}"/>`);
-    camadas.push(`<rect width="${largura}" height="${altura}" fill="#000000" fill-opacity="${Number(fundo.escurecer)}"/>`);
-  }
-
-  let familia = fonte.familia;
-  let estilo = '';
-  if (fonte.arquivo) {
-    estilo = `<style>@font-face { font-family: 'FonteDoCard'; src: url('${embutir(pastaBase, fonte.arquivo, tiposFonte)}'); }</style>\n`;
-    familia = `FonteDoCard, ${familia}`;
+  if (background.imagem) {
+    const fitMode = background.ajuste === 'cobrir' ? 'slice' : 'meet';
+    layers.push(`<image href="${embedFile(baseDirectory, background.imagem, imageMimeTypes)}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid ${fitMode}"/>`);
+    layers.push(`<rect width="${width}" height="${height}" fill="#000000" fill-opacity="${Number(background.escurecer)}"/>`);
   }
 
-  const borda = cores.borda
-    ? `<rect x="0.5" y="0.5" width="${largura - 1}" height="${altura - 1}" rx="${tamanho.raio}" fill="none" stroke="${escapar(cores.borda)}"/>`
+  let fontFamily = fontPresets[font.preset] ?? font.familia;
+  let fontStyle = '';
+  if (font.arquivo) {
+    fontStyle = `<style>@font-face { font-family: 'CardFont'; src: url('${embedFile(baseDirectory, font.arquivo, fontMimeTypes)}'); }</style>\n`;
+    fontFamily = `CardFont, ${fontFamily}`;
+  }
+
+  const border = colors.borda
+    ? `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="${size.raio}" fill="none" stroke="${escapeXml(colors.borda)}" stroke-width="${size.larguraBorda}"/>`
     : '';
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${num(largura * tamanho.escala)}" height="${num(altura * tamanho.escala)}" viewBox="0 0 ${largura} ${altura}" role="img" aria-label="${escapar(titulo || t.titulo)}">
-${estilo}<defs>${definicoes.join('')}</defs>
-<g clip-path="url(#recorte)">${camadas.join('')}</g>
-${borda}
-<g fill="${escapar(cores.texto)}" font-family="${escapar(familia)}" font-size="${fs}">
-${partes.join('\n')}
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${formatNumber(width * size.escala)}" height="${formatNumber(height * size.escala)}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(title || translation.title)}">
+${fontStyle}<defs>${definitions.join('')}</defs>
+<g clip-path="url(#clip)">${layers.join('')}</g>
+${border}
+<g fill="${escapeXml(colors.texto)}" font-family="${escapeXml(fontFamily)}" font-size="${fontSize}">
+${elements.join('\n')}
 </g>
 </svg>
 `;
