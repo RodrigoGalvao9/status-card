@@ -1,4 +1,4 @@
-// Only public repositories are included; private repository names and languages never reach the card.
+// Repository details are aggregated; repository names are never rendered in the card.
 const repositoryFields = `
   name
   nameWithOwner
@@ -9,7 +9,7 @@ const repositoryFields = `
   }`;
 
 const profileQuery = `
-query($login: String!, $cursor: String, $affiliations: [RepositoryAffiliation]) {
+query($login: String!, $cursor: String, $affiliations: [RepositoryAffiliation], $isFork: Boolean, $privacy: RepositoryPrivacy) {
   user(login: $login) {
     followers { totalCount }
     contributionsCollection {
@@ -18,7 +18,7 @@ query($login: String!, $cursor: String, $affiliations: [RepositoryAffiliation]) 
       totalIssueContributions
       contributionCalendar { totalContributions }
     }
-    repositories(first: 100, after: $cursor, ownerAffiliations: $affiliations, isFork: false, privacy: PUBLIC) {
+    repositories(first: 100, after: $cursor, ownerAffiliations: $affiliations, isFork: $isFork, privacy: $privacy) {
       pageInfo { hasNextPage endCursor }
       nodes { ${repositoryFields} }
     }
@@ -60,8 +60,10 @@ const convertRepository = (repository) => ({
 export async function fetchProfileData(username, token, options = {}) {
   if (!username || !token) throw new Error('Set USUARIO and GITHUB_TOKEN (or use --demo)');
 
-  const { organizacoes = false, extras = [] } = options;
+  const { organizacoes = false, incluirForks = false, incluirPrivados = false, extras = [] } = options;
   if (typeof organizacoes !== 'boolean') throw new Error('repositorios.organizacoes must be true or false');
+  if (typeof incluirForks !== 'boolean') throw new Error('repositorios.incluirForks must be true or false');
+  if (typeof incluirPrivados !== 'boolean') throw new Error('repositorios.incluirPrivados must be true or false');
   if (!Array.isArray(extras)) throw new Error('repositorios.extras must be a list of "owner/repository" values');
   for (const repositoryName of extras) {
     if (typeof repositoryName !== 'string' || !repositoryNamePattern.test(repositoryName)) {
@@ -76,13 +78,19 @@ export async function fetchProfileData(username, token, options = {}) {
   let cursor = null;
   const repositories = [];
   do {
-    const data = await requestGraphQL(token, username, profileQuery, { login: username, cursor, affiliations });
+    const data = await requestGraphQL(token, username, profileQuery, {
+      login: username,
+      cursor,
+      affiliations,
+      isFork: incluirForks ? null : false,
+      privacy: incluirPrivados ? null : 'PUBLIC',
+    });
     if (!data?.user) throw new Error(`GitHub user not found: ${username}`);
     profile = data.user;
     if (!Array.isArray(profile.repositories?.nodes) || typeof profile.repositories?.pageInfo?.hasNextPage !== 'boolean') {
       throw new Error('Invalid GraphQL response: repository list is missing');
     }
-    repositories.push(...profile.repositories.nodes.filter((repository) => !repository.isPrivate).map(convertRepository));
+    repositories.push(...profile.repositories.nodes.map(convertRepository));
     const { hasNextPage, endCursor } = profile.repositories.pageInfo;
     if (hasNextPage && (typeof endCursor !== 'string' || !endCursor)) {
       throw new Error('Invalid GraphQL response: pagination cursor is missing');
@@ -98,7 +106,7 @@ export async function fetchProfileData(username, token, options = {}) {
     const data = await requestGraphQL(token, username, extraRepositoryQuery, { owner, name });
     const repository = data?.repository;
     if (!repository) throw new Error(`Repository not found or inaccessible: ${fullName}`);
-    if (repository.isPrivate) {
+    if (repository.isPrivate && !incluirPrivados) {
       console.warn(`Warning: ${fullName} is private and was skipped`);
       continue;
     }

@@ -53,7 +53,7 @@ language in `translations` (`src/temas.mjs`).
 - Use English for internal identifiers, comments, and technical errors. Public configuration keys and enum values remain in Portuguese for compatibility.
 - Prefer small, focused changes over new abstractions.
 - Escape every value that comes from the configuration or the API before writing it into the SVG.
-- Only public repositories may be listed or measured. Do not change `privacy: PUBLIC` in the query.
+- Private repositories and forks must remain opt-in, and repository names must never be rendered in the card.
 - Do not add images or fonts you are not allowed to redistribute.
 - Do not break existing configuration files. New options need a default.
 

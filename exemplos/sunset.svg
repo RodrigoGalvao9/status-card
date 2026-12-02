@@ -10,7 +10,7 @@
 <text x="456" y="98.9" text-anchor="end" font-weight="700" fill="#ffffff">612</text>
 <text x="24" y="124.8" >Pull requests no último ano</text>
 <text x="456" y="124.8" text-anchor="end" font-weight="700" fill="#ffffff">34</text>
-<text x="24" y="150.7" >Repositórios públicos</text>
+<text x="24" y="150.7" >Repositórios</text>
 <text x="456" y="150.7" text-anchor="end" font-weight="700" fill="#ffffff">21</text>
 <text x="24" y="190.6" font-weight="700" fill="#ffffff">Linguagens mais usadas</text>
 <rect x="24" y="204.6" width="155.03" height="10" fill="#ffffff" fill-opacity="1"/>
