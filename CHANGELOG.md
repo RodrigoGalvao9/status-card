@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.1.2
 
 - Add configurable contribution periods, including totals from profile creation.
 - Add Catppuccin, Rosé Pine, One Dark, Synthwave, and high-contrast themes, plus system and serif font presets.

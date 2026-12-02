@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: RodrigoGalvao9/status-card@v1.1.1
+      - uses: RodrigoGalvao9/status-card@v1.1.2
 
       - name: Commit if changed
         run: |
@@ -410,12 +410,12 @@ Add your font file as `data/fonte.woff2`. Check that its license allows redistri
 Repeat the step with a different configuration and output file:
 
 ```yaml
-      - uses: RodrigoGalvao9/status-card@v1.1.1
+      - uses: RodrigoGalvao9/status-card@v1.1.2
         with:
           config: stats.config.json
           saida: data/stats.svg
 
-      - uses: RodrigoGalvao9/status-card@v1.1.1
+      - uses: RodrigoGalvao9/status-card@v1.1.2
         with:
           config: languages.config.json
           saida: data/languages.svg
