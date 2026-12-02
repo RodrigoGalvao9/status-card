@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: RodrigoGalvao9/status-card@v1.1.0
+      - uses: RodrigoGalvao9/status-card@v1.1.1
 
       - name: Commitar se mudou
         run: |
@@ -346,12 +346,12 @@ Coloque o arquivo como `data/fonte.woff2` e confira se a licença permite redist
 Para ter vários cards, repita o passo com outro `config` e outra `saida`:
 
 ```yaml
-      - uses: RodrigoGalvao9/status-card@v1.1.0
+      - uses: RodrigoGalvao9/status-card@v1.1.1
         with:
           config: status.config.json
           saida: data/status.svg
 
-      - uses: RodrigoGalvao9/status-card@v1.1.0
+      - uses: RodrigoGalvao9/status-card@v1.1.1
         with:
           config: linguagens.config.json
           saida: data/linguagens.svg
@@ -425,24 +425,28 @@ Prefira arquivos pequenos: eles são embutidos no SVG.
 
 ### Repositórios
 
-Por padrão, só os seus repositórios **públicos** entram (linguagens, estrelas e contagem de repositórios), e forks ficam de fora.
-Estas opções acrescentam mais:
+Por padrão, entram apenas seus repositórios **públicos que não são forks**. As opções abaixo ampliam a seleção:
 
 | Campo | Significado | Padrão |
 |---|---|---|
 | `repositorios.extras` | lista de `"dono/repositorio"` para incluir. Serve para repositórios de organizações e forks | `[]` |
-| `repositorios.organizacoes` | `true` inclui também todos os repositórios públicos das organizações de que você participa e onde você é colaborador | `false` |
+| `repositorios.organizacoes` | `true` inclui repositórios aos quais você tem acesso como membro de organização ou colaborador | `false` |
+| `repositorios.incluirForks` | `true` inclui também forks acessíveis | `false` |
+| `repositorios.incluirPrivados` | `true` inclui repositórios privados aos quais o token tem acesso | `false` |
 
 ```json
 {
   "repositorios": {
-    "extras": ["organizacao/repositorio-da-organizacao", "organizacao/repositorio-da-organizacao2"]
+    "organizacoes": true,
+    "incluirForks": true,
+    "incluirPrivados": true
   }
 }
 ```
 
-Prefira `extras`. Com `organizacoes: true`, entra o código de **todos** da organização, inclusive repositórios em que você nunca mexeu.
-Repositórios privados são sempre ignorados, e um nome que não existe ou não pode ser lido interrompe a execução com erro.
+As opções `incluirForks` e `incluirPrivados` se aplicam também aos repositórios selecionados por `extras`. Para privados, use um token guardado como secret com acesso de leitura aos repositórios desejados e às organizações relevantes; o `GITHUB_TOKEN` padrão pode não ter esse acesso.
+As linguagens e estrelas de repositórios privados selecionados entram nos totais agregados e podem ser publicadas no SVG. O card não mostra nomes de repositórios, mas considere se quer divulgar essas métricas.
+Repositórios inacessíveis informados em `extras` interrompem a execução com erro.
 `linguagens.ignorarRepos` também aceita `"dono/repositorio"`. As métricas de commits, PRs e issues vêm das contribuições do perfil e
 já seguem as regras do GitHub para organizações e forks.
 
@@ -471,8 +475,9 @@ node --test test/*.test.mjs
 
 ## Privacidade
 
-A consulta lê apenas repositórios **públicos**. Forks e repositórios de organizações só entram se você pedir (veja [Repositórios](#repositórios)). O total de contribuições segue a
-configuração de contribuições privadas do seu perfil.
+A consulta só inclui repositórios privados e forks quando as opções correspondentes são ativadas e o token tem acesso.
+O card agrega linguagens, estrelas e contagem de repositórios; não exibe nomes de repositórios. Métricas de privados podem revelar tecnologias usadas em projetos privados.
+O total de contribuições segue a configuração de contribuições privadas do seu perfil.
 
 ## Contribuindo
 

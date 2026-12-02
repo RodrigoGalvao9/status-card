@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: RodrigoGalvao9/status-card@v1.1.0
+      - uses: RodrigoGalvao9/status-card@v1.1.1
 
       - name: Commit if changed
         run: |
@@ -362,12 +362,12 @@ Add your font file as `data/fonte.woff2`. Check that its license allows redistri
 Repeat the step with a different configuration and output file:
 
 ```yaml
-      - uses: RodrigoGalvao9/status-card@v1.1.0
+      - uses: RodrigoGalvao9/status-card@v1.1.1
         with:
           config: stats.config.json
           saida: data/stats.svg
 
-      - uses: RodrigoGalvao9/status-card@v1.1.0
+      - uses: RodrigoGalvao9/status-card@v1.1.1
         with:
           config: languages.config.json
           saida: data/languages.svg
@@ -442,26 +442,29 @@ Image and font paths are relative to the configuration file. Both are embedded i
 
 ### Repositories
 
-By default only your own **public** repositories are listed and measured (languages, stars and the repository count),
-and forks are ignored. These options add more:
+By default, only your own **public, non-fork** repositories are measured. These options expand the selection:
 
 | Key | Meaning | Default |
 |---|---|---|
 | `repositorios.extras` | list of `"owner/repository"` to include. Works for organization repositories and forks | `[]` |
-| `repositorios.organizacoes` | `true` also lists every public repository of the organizations you belong to, and repositories where you are a collaborator | `false` |
+| `repositorios.organizacoes` | `true` includes repositories you can access as an organization member or collaborator | `false` |
+| `repositorios.incluirForks` | `true` includes accessible forks | `false` |
+| `repositorios.incluirPrivados` | `true` includes private repositories the token can access | `false` |
 
 ```json
 {
   "repositorios": {
-    "extras": ["organizacao/repositorio-da-organizacao", "organizacao/repositorio-da-organizacao2"]
+    "organizacoes": true,
+    "incluirForks": true,
+    "incluirPrivados": true
   }
 }
 ```
 
-Prefer `extras`. `organizacoes: true` counts the code of **everyone** in the organization, including repositories you
-never touched. Private repositories are always skipped, and a name that does not exist or cannot be read stops the run
-with an error. `linguagens.ignorarRepos` also accepts `"owner/repository"`. The metrics for commits, pull requests and
-issues come from your profile contributions and already follow GitHub's rules for organizations and forks.
+`incluirForks` and `incluirPrivados` also apply to repositories selected through `extras`. To read private repositories, use a token stored as a secret with read access to the selected repositories and relevant organizations; the default `GITHUB_TOKEN` may not have this access.
+Languages and stars from selected private repositories contribute to aggregate totals and may be published in the SVG. The card does not show repository names, but consider whether you want to disclose these metrics.
+Inaccessible repositories specified in `extras` stop the run with an error. `linguagens.ignorarRepos` also accepts `"owner/repository"`. The metrics for commits, pull requests and
+issues come from your profile contributions and follow GitHub's rules for organizations and forks.
 
 ### Languages
 
@@ -478,8 +481,9 @@ With `agruparOutras: false`, percentages consider only the languages shown.
 
 ## Privacy
 
-Only **public** repositories are listed and measured. Forks and organization repositories are included only if you ask (see [Repositories](#repositories)). The contribution total follows
-the private contributions setting of your profile.
+Private repositories and forks are included only when their options are enabled and the token has access.
+The card aggregates languages, stars, and repository counts without displaying repository names. Private repository metrics may still reveal technologies used in private projects.
+The contribution total follows the private contributions setting of your profile.
 
 ## Contributing
 

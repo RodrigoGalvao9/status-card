@@ -77,6 +77,17 @@ test('cards still render when there are no repositories', () => {
   assert.doesNotMatch(svg, /Linguagens mais usadas|NaN/);
 });
 
+test('repository counts use a neutral label and repository names are never rendered', () => {
+  const data = {
+    ...demoData,
+    repositories: [{ name: 'private-project-secret', fullName: 'org/private-project-secret', stars: 4, languages: [{ name: 'Rust', color: '#dea584', bytes: 1200 }] }],
+  };
+  const svg = renderCard({}, data);
+  assert.match(svg, />Repositórios</);
+  assert.doesNotMatch(svg, /private-project-secret/);
+  assert.match(svg, />Rust /);
+});
+
 test('repository exclusions accept owner/name case-insensitively', () => {
   const dataWithOwners = { ...demoData, repositories: demoData.repositories.map((repo) => ({ ...repo, fullName: `Org/${repo.name}` })) };
   const svg = renderCard({ linguagens: { ignorarRepos: ['org/projeto-api'], agruparOutras: false } }, dataWithOwners);
