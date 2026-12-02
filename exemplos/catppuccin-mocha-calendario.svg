@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="465" viewBox="0 0 480 465" role="img" aria-label="Atividade e sequência">
+<style>@keyframes grow-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}.animated-bar{transform-box:fill-box;transform-origin:left center;animation:grow-bar 650ms cubic-bezier(.2,.7,.2,1) both}@media(prefers-reduced-motion:reduce){.animated-bar{animation:none}}</style><defs><clipPath id="clip"><rect width="480" height="465" rx="12"/></clipPath></defs>
+<g clip-path="url(#clip)"><rect width="480" height="465" fill="#1e1e2e"/></g>
+<rect x="0.5" y="0.5" width="479" height="464" rx="12" fill="none" stroke="#45475a" stroke-width="1"/>
+<g fill="#cdd6f4" font-family="system-ui, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="14">
+<text x="24" y="43.6" font-size="20.3" font-weight="700" fill="#cba6f7">Atividade e sequência</text>
+<text x="78" y="84.2" text-anchor="middle" font-weight="700" font-size="25.2" fill="#89b4fa">4</text>
+<text x="78" y="102.4" text-anchor="middle" font-size="11.9">Sequência atu…</text>
+<text x="186" y="84.2" text-anchor="middle" font-weight="700" font-size="25.2" fill="#89b4fa">6</text>
+<text x="186" y="102.4" text-anchor="middle" font-size="11.9">Maior sequênc…</text>
+<text x="294" y="84.2" text-anchor="middle" font-weight="700" font-size="25.2" fill="#89b4fa">18</text>
+<text x="294" y="102.4" text-anchor="middle" font-size="11.9">Reviews</text>
+<text x="402" y="84.2" text-anchor="middle" font-weight="700" font-size="25.2" fill="#89b4fa">6</text>
+<text x="402" y="102.4" text-anchor="middle" font-size="11.9">Anos no GitHub</text>
+<text x="24" y="143" font-weight="700" fill="#cba6f7">Linguagens mais usadas</text>
+<text x="24" y="171" >C#</text>
+<rect x="115.2" y="160.5" width="277.8" height="10.5" fill="#cdd6f4" rx="4" fill-opacity="0.15"/>
+<rect x="115.2" y="160.5" width="99.69" height="10.5" fill="#178600" rx="4" fill-opacity="1" class="animated-bar" style="animation-delay:0ms"/>
+<text x="456" y="171" text-anchor="end">35,9%</text>
+<text x="24" y="196.2" >Python</text>
+<rect x="115.2" y="185.7" width="277.8" height="10.5" fill="#cdd6f4" rx="4" fill-opacity="0.15"/>
+<rect x="115.2" y="185.7" width="65.18" height="10.5" fill="#3572A5" rx="4" fill-opacity="1" class="animated-bar" style="animation-delay:80ms"/>
+<text x="456" y="196.2" text-anchor="end">23,5%</text>
+<text x="24" y="221.4" >TypeScript</text>
+<rect x="115.2" y="210.9" width="277.8" height="10.5" fill="#cdd6f4" rx="4" fill-opacity="0.15"/>
+<rect x="115.2" y="210.9" width="40.26" height="10.5" fill="#3178c6" rx="4" fill-opacity="1" class="animated-bar" style="animation-delay:160ms"/>
+<text x="456" y="221.4" text-anchor="end">14,5%</text>
+<text x="24" y="246.6" >JavaScript</text>
+<rect x="115.2" y="236.1" width="277.8" height="10.5" fill="#cdd6f4" rx="4" fill-opacity="0.15"/>
+<rect x="115.2" y="236.1" width="24.92" height="10.5" fill="#f1e05a" rx="4" fill-opacity="1" class="animated-bar" style="animation-delay:240ms"/>
+<text x="456" y="246.6" text-anchor="end">9,0%</text>
+<text x="24" y="271.8" >Outras</text>
+<rect x="115.2" y="261.3" width="277.8" height="10.5" fill="#cdd6f4" rx="4" fill-opacity="0.15"/>
+<rect x="115.2" y="261.3" width="47.74" height="10.5" fill="#8b949e" rx="4" fill-opacity="1" class="animated-bar" style="animation-delay:320ms"/>
+<text x="456" y="271.8" text-anchor="end">17,2%</text>
+<text x="24" y="311" font-weight="700" fill="#cba6f7">Contribuições no último ano</text>
+<rect x="24" y="384.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.46"><title>2026-11-12: 1 contribuições</title></rect>
+<rect x="24" y="396.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.68"><title>2026-11-13: 3 contribuições</title></rect>
+<rect x="24" y="408.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.12"><title>2026-11-14: 0 contribuições</title></rect>
+<rect x="36" y="336.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.57"><title>2026-11-15: 2 contribuições</title></rect>
+<rect x="36" y="348.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.89"><title>2026-11-16: 5 contribuições</title></rect>
+<rect x="36" y="360.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.46"><title>2026-11-17: 1 contribuições</title></rect>
+<rect x="36" y="372.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.12"><title>2026-11-18: 0 contribuições</title></rect>
+<rect x="36" y="384.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.78"><title>2026-11-19: 4 contribuições</title></rect>
+<rect x="36" y="396.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.57"><title>2026-11-20: 2 contribuições</title></rect>
+<rect x="36" y="408.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.46"><title>2026-11-21: 1 contribuições</title></rect>
+<rect x="48" y="336.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.12"><title>2026-11-22: 0 contribuições</title></rect>
+<rect x="48" y="348.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="1"><title>2026-11-23: 6 contribuições</title></rect>
+<rect x="48" y="360.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.68"><title>2026-11-24: 3 contribuições</title></rect>
+<rect x="48" y="372.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.57"><title>2026-11-25: 2 contribuições</title></rect>
+<rect x="48" y="384.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.12"><title>2026-11-26: 0 contribuições</title></rect>
+<rect x="48" y="396.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.89"><title>2026-11-27: 5 contribuições</title></rect>
+<rect x="48" y="408.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.78"><title>2026-11-28: 4 contribuições</title></rect>
+<text x="60" y="329.9" font-size="9.1" fill-opacity="0.8">dez</text>
+<rect x="60" y="336.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.46"><title>2026-11-29: 1 contribuições</title></rect>
+<rect x="60" y="348.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.57"><title>2026-11-30: 2 contribuições</title></rect>
+<rect x="60" y="360.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.68"><title>2026-12-01: 3 contribuições</title></rect>
+<rect x="60" y="372.2" width="10" height="10" rx="1" fill="#89b4fa" fill-opacity="0.57"><title>2026-12-02: 2 contribuições</title></rect>
+<text x="456" y="446.8" text-anchor="end" font-size="11.2" fill-opacity="0.8">Dados de demonstração</text>
+</g>
+</svg>

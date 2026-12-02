@@ -70,6 +70,8 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
   validateOption('fundo.ajuste', background.ajuste, ['cobrir', 'conter']);
   validateOption('tamanho.densidade', size.densidade, ['normal', 'compacta']);
   if (font.preset != null) validateOption('fonte.preset', font.preset, Object.keys(fontPresets));
+  if (typeof config.calendarioContribuicoes !== 'boolean') throw new Error('calendarioContribuicoes must be true or false');
+  if (typeof config.animacoes !== 'boolean') throw new Error('animacoes must be true or false');
 
   validateNumber('fonte.tamanho', font.tamanho, 8, 48);
   validateNumber('tamanho.escala', size.escala, 0.25, 4);
@@ -107,10 +109,12 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
   function drawMetrics(x, y, availableWidth) {
     const items = metricsConfig.itens.map((metricId) => {
       validateOption('metricas item', metricId, Object.keys(translation.metrics));
+      const value = data.metrics[metricId];
+      if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`Missing or invalid metric data: ${metricId}`);
       return {
         label: translation.metrics[metricId][0],
         shortLabel: translation.metrics[metricId][1],
-        value: data.metrics[metricId].toLocaleString(translation.locale),
+        value: value.toLocaleString(translation.locale),
       };
     });
 
@@ -148,6 +152,9 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
       } else language.color ??= fallbackColors[index % fallbackColors.length];
     });
     const paint = (language) => `fill-opacity="${language.opacity}"`;
+    const animated = (index = 0) => config.animacoes
+      ? `class="animated-bar" style="animation-delay:${index * 80}ms"`
+      : '';
     const formatPercentage = (language) => `${(language.fraction * 100).toLocaleString(translation.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
     addText(x, y + fontSize, truncateText(translation.languages, availableWidth), `font-weight="700" fill="${escapeXml(colors.titulo)}"`);
@@ -169,10 +176,10 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
     switch (languagesConfig.formato) {
       case 'barra': {
         let start = x;
-        for (const language of list) {
-          addRect(start, y, language.fraction * availableWidth, 10, language.color, paint(language));
+        list.forEach((language, index) => {
+          addRect(start, y, language.fraction * availableWidth, 10, language.color, `${paint(language)} ${animated(index)}`);
           start += language.fraction * availableWidth;
-        }
+        });
         return y + 20 + drawLegend(x, y + 20, availableWidth);
       }
       case 'barras': {
@@ -182,7 +189,7 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
           const top = y + index * fontSize * 1.8 * spacingFactor;
           addText(x, top + fontSize, truncateText(language.name, nameColumnWidth - 6));
           addRect(x + nameColumnWidth, top + fontSize * 0.25, barWidth, fontSize * 0.75, colors.texto, 'rx="4" fill-opacity="0.15"');
-          addRect(x + nameColumnWidth, top + fontSize * 0.25, language.fraction * barWidth, fontSize * 0.75, language.color, `rx="4" ${paint(language)}`);
+          addRect(x + nameColumnWidth, top + fontSize * 0.25, language.fraction * barWidth, fontSize * 0.75, language.color, `rx="4" ${paint(language)} ${animated(index)}`);
           addText(x + availableWidth, top + fontSize, formatPercentage(language), 'text-anchor="end"');
         });
         return y + list.length * fontSize * 1.8 * spacingFactor;
@@ -230,6 +237,44 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
     }
   }
 
+  function drawContributionCalendar(x, y, availableWidth) {
+    const days = [...(data.contributionDays ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+    if (!days.length) return y;
+
+    const weeks = [];
+    for (const day of days) {
+      const date = new Date(`${day.date}T00:00:00Z`);
+      const weekStart = date.getTime() - date.getUTCDay() * 24 * 60 * 60 * 1000;
+      const lastWeek = weeks[weeks.length - 1];
+      if (!lastWeek || lastWeek.start !== weekStart) weeks.push({ start: weekStart, days: [] });
+      weeks[weeks.length - 1].days.push({ ...day, weekday: date.getUTCDay() });
+    }
+
+    addText(x, y + fontSize, translation.contributionCalendar, `font-weight="700" fill="${escapeXml(colors.titulo)}"`);
+    const gap = Math.max(1, Math.min(2, availableWidth / (weeks.length * 5)));
+    const cellSize = Math.min(10, (availableWidth - (weeks.length - 1) * gap) / weeks.length);
+    const gridY = y + fontSize * 2.8;
+    const maxCount = Math.max(1, ...days.map(({ count }) => count));
+    let lastMonthWeek = -4;
+    weeks.forEach((week, weekIndex) => {
+      const firstOfMonth = week.days.find(({ date }) => date.slice(8, 10) === '01');
+      if (firstOfMonth && weekIndex - lastMonthWeek >= 4) {
+        const month = new Date(`${firstOfMonth.date}T00:00:00Z`)
+          .toLocaleDateString(translation.locale, { month: 'short', timeZone: 'UTC' })
+          .replace(/\.$/, '');
+        addText(x + weekIndex * (cellSize + gap), gridY - fontSize * 0.45, month, `font-size="${formatNumber(fontSize * 0.65)}" fill-opacity="0.8"`);
+        lastMonthWeek = weekIndex;
+      }
+      for (const day of week.days) {
+        const intensity = day.count === 0 ? 0.12 : 0.35 + (day.count / maxCount) * 0.65;
+        const squareX = x + weekIndex * (cellSize + gap);
+        const squareY = gridY + day.weekday * (cellSize + gap);
+        elements.push(`<rect x="${formatNumber(squareX)}" y="${formatNumber(squareY)}" width="${formatNumber(cellSize)}" height="${formatNumber(cellSize)}" rx="1" fill="${escapeXml(colors.destaque)}" fill-opacity="${formatNumber(intensity)}"><title>${escapeXml(`${day.date}: ${day.count} ${translation.contributionWord}`)}</title></rect>`);
+      }
+    });
+    return gridY + 7 * (cellSize + gap) + fontSize * 0.5;
+  }
+
   let currentY = margin;
   const title = config.titulo ?? translation.title;
   if (title) {
@@ -246,6 +291,11 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
   } else {
     if (hasMetrics) currentY = drawMetrics(margin, currentY, contentWidth) + (hasLanguages ? fontSize * spacingFactor : 0);
     if (hasLanguages) currentY = drawLanguages(margin, currentY, contentWidth);
+  }
+
+  if (config.calendarioContribuicoes) {
+    currentY += fontSize * spacingFactor;
+    currentY = drawContributionCalendar(margin, currentY, contentWidth);
   }
 
   if (config.mostrarData || demo) {
@@ -286,9 +336,12 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
   const border = colors.borda
     ? `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="${size.raio}" fill="none" stroke="${escapeXml(colors.borda)}" stroke-width="${size.larguraBorda}"/>`
     : '';
+  const animationStyle = config.animacoes
+    ? '<style>@keyframes grow-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}.animated-bar{transform-box:fill-box;transform-origin:left center;animation:grow-bar 650ms cubic-bezier(.2,.7,.2,1) both}@media(prefers-reduced-motion:reduce){.animated-bar{animation:none}}</style>'
+    : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${formatNumber(width * size.escala)}" height="${formatNumber(height * size.escala)}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(title || translation.title)}">
-${fontStyle}<defs>${definitions.join('')}</defs>
+${fontStyle}${animationStyle}<defs>${definitions.join('')}</defs>
 <g clip-path="url(#clip)">${layers.join('')}</g>
 ${border}
 <g fill="${escapeXml(colors.texto)}" font-family="${escapeXml(fontFamily)}" font-size="${fontSize}">

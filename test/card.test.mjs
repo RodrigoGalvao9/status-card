@@ -58,6 +58,34 @@ test('font presets, compact density, and border width affect SVG output', () => 
   assert.match(bordered, /stroke-width="3"/);
 });
 
+test('new font presets are available while existing presets remain supported', () => {
+  const system = renderCard({ fonte: { preset: 'sistema' } }, demoData);
+  const serif = renderCard({ fonte: { preset: 'serifa' } }, demoData);
+  assert.match(system, /font-family="system-ui, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif"/);
+  assert.match(serif, /font-family="Georgia, &quot;Times New Roman&quot;, serif"/);
+  assert.match(renderCard({ fonte: { preset: 'serif' } }, demoData), /Georgia/);
+});
+
+test('contribution calendar renders daily heatmap and animations honor the reduced-motion preference', () => {
+  const svg = renderCard({ calendarioContribuicoes: true }, demoData);
+  assert.match(svg, /Contribuições no último ano/);
+  assert.equal((svg.match(/<title>2026-/g) ?? []).length, demoData.contributionDays.length);
+  assert.match(svg, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(svg, /class="animated-bar"/);
+
+  const staticSvg = renderCard({ calendarioContribuicoes: true, animacoes: false }, demoData);
+  assert.doesNotMatch(staticSvg, /@keyframes|animated-bar/);
+  assert.match(staticSvg, /Contribuições no último ano/);
+});
+
+test('all additional contribution metrics can be selected and rendered', () => {
+  const metrics = ['reviews', 'reposContribuidos', 'anosGithub', 'sequenciaAtual', 'maiorSequencia'];
+  const svg = renderCard({ tamanho: { largura: 900 }, metricas: { formato: 'lista', itens: metrics } }, demoData);
+  for (const metric of ['Reviews de PR', 'Repositórios em que contribuiu', 'Anos no GitHub', 'Sequência atual', 'Maior sequência']) {
+    assert.ok(svg.includes(metric));
+  }
+});
+
 test('numeric configuration limits are validated', () => {
   assert.throws(() => renderCard({ fonte: { tamanho: 0 } }, demoData), /fonte\.tamanho must be/);
   assert.throws(() => renderCard({ tamanho: { escala: 5 } }, demoData), /tamanho\.escala must be/);
@@ -65,6 +93,8 @@ test('numeric configuration limits are validated', () => {
   assert.throws(() => renderCard({ fundo: { escurecer: 1.1 } }, demoData), /fundo\.escurecer must be/);
   assert.throws(() => renderCard({ fundo: { angulo: NaN } }, demoData), /fundo\.angulo must be/);
   assert.throws(() => renderCard({ linguagens: { max: 2.5 } }, demoData), /linguagens\.max must be/);
+  assert.throws(() => renderCard({ calendarioContribuicoes: 'yes' }, demoData), /calendarioContribuicoes must be true or false/);
+  assert.throws(() => renderCard({ animacoes: 'yes' }, demoData), /animacoes must be true or false/);
 });
 
 test('image and font paths require a supported extension and type', () => {

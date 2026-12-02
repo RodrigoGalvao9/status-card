@@ -28,6 +28,30 @@ export const themes = {
     fundo: { cores: ['#1a1b26'] },
     cores: { texto: '#c0caf5', titulo: '#7aa2f7', destaque: '#bb9af7', borda: '#414868' },
   },
+  'catppuccin-mocha': {
+    fundo: { cores: ['#1e1e2e'] },
+    cores: { texto: '#cdd6f4', titulo: '#cba6f7', destaque: '#89b4fa', borda: '#45475a' },
+  },
+  'catppuccin-latte': {
+    fundo: { cores: ['#eff1f5'] },
+    cores: { texto: '#4c4f69', titulo: '#8839ef', destaque: '#1e66f5', borda: '#bcc0cc' },
+  },
+  'rose-pine': {
+    fundo: { cores: ['#191724'] },
+    cores: { texto: '#e0def4', titulo: '#ebbcba', destaque: '#c4a7e7', borda: '#403d52' },
+  },
+  'one-dark': {
+    fundo: { cores: ['#282c34'] },
+    cores: { texto: '#abb2bf', titulo: '#61afef', destaque: '#c678dd', borda: '#3e4451' },
+  },
+  synthwave: {
+    fundo: { cores: ['#262335'] },
+    cores: { texto: '#f8f8f2', titulo: '#ff7edb', destaque: '#36f9f6', borda: '#4a4666' },
+  },
+  'alto-contraste': {
+    fundo: { cores: ['#000000'] },
+    cores: { texto: '#ffffff', titulo: '#ffff00', destaque: '#00ffff', borda: '#ffffff' },
+  },
   // The muted text color remains readable against both light and dark GitHub themes.
   transparente: {
     fundo: { transparente: true },
@@ -47,13 +71,17 @@ export const defaults = {
   repositorios: { organizacoes: false, incluirForks: false, incluirPrivados: false, extras: [] },
   metricas: { formato: 'lista', itens: ['contribuicoes', 'commits', 'prs', 'repos'] },
   linguagens: { formato: 'barra', max: 6, agruparOutras: true, ignorar: [], ignorarRepos: [], cores: 'oficiais' },
+  calendarioContribuicoes: false,
+  animacoes: true,
   mostrarData: true,
   fusoHorario: 'America/Sao_Paulo',
 };
 
 export const fontPresets = {
   sans: 'Segoe UI, Ubuntu, Helvetica, Arial, sans-serif',
+  sistema: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   serif: 'Georgia, "Times New Roman", serif',
+  serifa: 'Georgia, "Times New Roman", serif',
   mono: 'Cascadia Code, Consolas, Menlo, monospace',
 };
 
@@ -64,12 +92,19 @@ export const translations = {
     other: 'Outras',
     updated: 'Atualizado em',
     demo: 'Dados de demonstração',
+    contributionCalendar: 'Contribuições no último ano',
+    contributionWord: 'contribuições',
     locale: 'pt-BR',
     metrics: {
       contribuicoes: ['Contribuições no último ano', 'Contribuições'],
       commits: ['Commits no último ano', 'Commits'],
       prs: ['Pull requests no último ano', 'Pull requests'],
       issues: ['Issues no último ano', 'Issues'],
+      reviews: ['Reviews de PR no último ano', 'Reviews'],
+      reposContribuidos: ['Repositórios em que contribuiu', 'Repos contribuídos'],
+      anosGithub: ['Anos no GitHub', 'Anos no GitHub'],
+      sequenciaAtual: ['Sequência atual de contribuições (dias)', 'Sequência atual'],
+      maiorSequencia: ['Maior sequência de contribuições (dias)', 'Maior sequência'],
       repos: ['Repositórios', 'Repositórios'],
       estrelas: ['Estrelas recebidas', 'Estrelas'],
       seguidores: ['Seguidores', 'Seguidores'],
@@ -81,12 +116,19 @@ export const translations = {
     other: 'Other',
     updated: 'Updated',
     demo: 'Demo data',
+    contributionCalendar: 'Contributions in the last year',
+    contributionWord: 'contributions',
     locale: 'en-US',
     metrics: {
       contribuicoes: ['Contributions (last year)', 'Contributions'],
       commits: ['Commits (last year)', 'Commits'],
       prs: ['Pull requests (last year)', 'Pull requests'],
       issues: ['Issues (last year)', 'Issues'],
+      reviews: ['PR reviews (last year)', 'PR reviews'],
+      reposContribuidos: ['Repositories contributed to', 'Repositories contributed'],
+      anosGithub: ['Years on GitHub', 'Years on GitHub'],
+      sequenciaAtual: ['Current contribution streak (days)', 'Current streak'],
+      maiorSequencia: ['Longest contribution streak (days)', 'Longest streak'],
       repos: ['Repositories', 'Repositories'],
       estrelas: ['Stars received', 'Stars'],
       seguidores: ['Followers', 'Followers'],

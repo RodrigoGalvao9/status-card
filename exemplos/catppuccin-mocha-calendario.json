@@ -1,0 +1,12 @@
+{
+  "tema": "catppuccin-mocha",
+  "idioma": "pt",
+  "titulo": "Atividade e sequência",
+  "fonte": {"preset": "sistema"},
+  "calendarioContribuicoes": true,
+  "metricas": {
+    "formato": "grade",
+    "itens": ["sequenciaAtual", "maiorSequencia", "reviews", "anosGithub"]
+  },
+  "linguagens": {"formato": "barras", "max": 4}
+}

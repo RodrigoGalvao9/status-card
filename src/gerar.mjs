@@ -17,7 +17,10 @@ const config = JSON.parse(readFileSync(configPath, 'utf8'));
 
 const data = demo
   ? JSON.parse(readFileSync(new URL('./demo.json', import.meta.url), 'utf8'))
-  : await fetchProfileData(process.env.USUARIO, process.env.GITHUB_TOKEN, config.repositorios);
+  : await fetchProfileData(process.env.USUARIO, process.env.GITHUB_TOKEN, {
+      ...config.repositorios,
+      periodoContribuicoes: config.periodoContribuicoes,
+    });
 
 // Resolve image and font paths relative to the configuration file.
 const svg = renderCard(config, data, { baseDirectory: dirname(resolve(configPath)), demo });
