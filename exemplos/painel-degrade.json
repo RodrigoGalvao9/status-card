@@ -1,0 +1,24 @@
+{
+  "tema": "sunset",
+  "idioma": "pt",
+  "titulo": "Meu painel de atividade",
+  "layout": "horizontal",
+  "fundo": {
+    "cores": ["#102a43", "#243b53", "#486581"],
+    "angulo": 45
+  },
+  "cores": {
+    "texto": "#f0f4f8",
+    "titulo": "#bcccdc",
+    "destaque": "#ffb86c",
+    "borda": "#627d98"
+  },
+  "metricas": {
+    "formato": "grade",
+    "itens": ["contribuicoes", "commits", "estrelas", "repos"]
+  },
+  "linguagens": {
+    "formato": "rosca",
+    "max": 4
+  }
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="261" viewBox="0 0 760 261" role="img" aria-label="Meu painel de atividade">
+<defs><clipPath id="clip"><rect width="760" height="261" rx="12"/></clipPath><linearGradient id="background" x1="0.15" y1="0.85" x2="0.85" y2="0.15"><stop offset="0" stop-color="#102a43"/><stop offset="0.5" stop-color="#243b53"/><stop offset="1" stop-color="#486581"/></linearGradient></defs>
+<g clip-path="url(#clip)"><rect width="760" height="261" fill="url(#background)"/></g>
+<rect x="0.5" y="0.5" width="759" height="260" rx="12" fill="none" stroke="#627d98" stroke-width="1"/>
+<g fill="#f0f4f8" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="14">
+<text x="24" y="43.6" font-size="20.3" font-weight="700" fill="#bcccdc">Meu painel de atividade</text>
+<text x="80.67" y="84.2" text-anchor="middle" font-weight="700" font-size="25.2" fill="#ffb86c">1.234</text>
+<text x="80.67" y="102.4" text-anchor="middle" font-size="11.9">Contribuições</text>
+<text x="194" y="84.2" text-anchor="middle" font-weight="700" font-size="25.2" fill="#ffb86c">612</text>
+<text x="194" y="102.4" text-anchor="middle" font-size="11.9">Commits</text>
+<text x="307.33" y="84.2" text-anchor="middle" font-weight="700" font-size="25.2" fill="#ffb86c">58</text>
+<text x="307.33" y="102.4" text-anchor="middle" font-size="11.9">Estrelas</text>
+<text x="80.67" y="140.2" text-anchor="middle" font-weight="700" font-size="25.2" fill="#ffb86c">21</text>
+<text x="80.67" y="158.4" text-anchor="middle" font-size="11.9">Repositórios</text>
+<text x="396" y="73" font-weight="700" fill="#bcccdc">Linguagens mais usadas</text>
+<circle cx="464" cy="155" r="55.76" fill="none" stroke="#ffb86c" stroke-opacity="1" stroke-width="24.48" stroke-dasharray="125.73 350.35" stroke-dashoffset="0" transform="rotate(-90 464 155)"/>
+<circle cx="464" cy="155" r="55.76" fill="none" stroke="#ffb86c" stroke-opacity="0.85" stroke-width="24.48" stroke-dasharray="82.21 350.35" stroke-dashoffset="-125.73" transform="rotate(-90 464 155)"/>
+<circle cx="464" cy="155" r="55.76" fill="none" stroke="#ffb86c" stroke-opacity="0.7" stroke-width="24.48" stroke-dasharray="50.78 350.35" stroke-dashoffset="-207.94" transform="rotate(-90 464 155)"/>
+<circle cx="464" cy="155" r="55.76" fill="none" stroke="#ffb86c" stroke-opacity="0.55" stroke-width="24.48" stroke-dasharray="31.43 350.35" stroke-dashoffset="-258.71" transform="rotate(-90 464 155)"/>
+<circle cx="464" cy="155" r="55.76" fill="none" stroke="#ffb86c" stroke-opacity="0.4" stroke-width="24.48" stroke-dasharray="60.21 350.35" stroke-dashoffset="-290.15" transform="rotate(-90 464 155)"/>
+<circle cx="561" cy="104.6" r="5" fill="#ffb86c" fill-opacity="1"/>
+<text x="574" y="109.5" >C# 35,9%</text>
+<circle cx="561" cy="128.4" r="5" fill="#ffb86c" fill-opacity="0.85"/>
+<text x="574" y="133.3" >Python 23,5%</text>
+<circle cx="561" cy="152.2" r="5" fill="#ffb86c" fill-opacity="0.7"/>
+<text x="574" y="157.1" >TypeScript 14,5%</text>
+<circle cx="561" cy="176" r="5" fill="#ffb86c" fill-opacity="0.55"/>
+<text x="574" y="180.9" >JavaScript 9,0%</text>
+<circle cx="561" cy="199.8" r="5" fill="#ffb86c" fill-opacity="0.4"/>
+<text x="574" y="204.7" >Outras 17,2%</text>
+<text x="736" y="242.6" text-anchor="end" font-size="11.2" fill-opacity="0.8">Dados de demonstração</text>
+</g>
+</svg>

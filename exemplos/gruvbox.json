@@ -1,0 +1,13 @@
+{
+  "tema": "gruvbox",
+  "idioma": "pt",
+  "fonte": { "preset": "mono" },
+  "metricas": {
+    "formato": "lista",
+    "itens": ["commits", "estrelas", "repos"]
+  },
+  "linguagens": {
+    "formato": "barras",
+    "max": 5
+  }
+}

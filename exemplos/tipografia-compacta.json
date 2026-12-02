@@ -1,0 +1,24 @@
+{
+  "tema": "nord",
+  "idioma": "pt",
+  "titulo": "Meu resumo técnico",
+  "tamanho": {
+    "largura": 420,
+    "margem": 18,
+    "raio": 16,
+    "larguraBorda": 2,
+    "densidade": "compacta"
+  },
+  "fonte": {
+    "preset": "mono",
+    "tamanho": 12
+  },
+  "metricas": {
+    "formato": "grade",
+    "itens": ["contribuicoes", "commits", "prs", "repos"]
+  },
+  "linguagens": {
+    "formato": "lista",
+    "max": 4
+  }
+}

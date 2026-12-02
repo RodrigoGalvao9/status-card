@@ -1,0 +1,13 @@
+{
+  "tema": "nord",
+  "idioma": "pt",
+  "titulo": "Atividade e linguagens",
+  "metricas": {
+    "formato": "grade",
+    "itens": ["contribuicoes", "commits", "prs", "seguidores"]
+  },
+  "linguagens": {
+    "formato": "rosca",
+    "max": 5
+  }
+}

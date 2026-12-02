@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="368" viewBox="0 0 480 368" role="img" aria-label="Meu status">
+<defs><clipPath id="clip"><rect width="480" height="368" rx="12"/></clipPath></defs>
+<g clip-path="url(#clip)"><rect width="480" height="368" fill="#282828"/></g>
+<rect x="0.5" y="0.5" width="479" height="367" rx="12" fill="none" stroke="#504945" stroke-width="1"/>
+<g fill="#ebdbb2" font-family="Cascadia Code, Consolas, Menlo, monospace" font-size="14">
+<text x="24" y="43.6" font-size="20.3" font-weight="700" fill="#fabd2f">Meu status</text>
+<text x="24" y="73" >Commits no último ano</text>
+<text x="456" y="73" text-anchor="end" font-weight="700" fill="#fe8019">612</text>
+<text x="24" y="98.9" >Estrelas recebidas</text>
+<text x="456" y="98.9" text-anchor="end" font-weight="700" fill="#fe8019">58</text>
+<text x="24" y="124.8" >Repositórios públicos</text>
+<text x="456" y="124.8" text-anchor="end" font-weight="700" fill="#fe8019">21</text>
+<text x="24" y="164.7" font-weight="700" fill="#fabd2f">Linguagens mais usadas</text>
+<text x="24" y="192.7" >C#</text>
+<rect x="163.92" y="182.2" width="229.08" height="10.5" fill="#ebdbb2" rx="4" fill-opacity="0.15"/>
+<rect x="163.92" y="182.2" width="82.21" height="10.5" fill="#178600" rx="4" fill-opacity="1"/>
+<text x="456" y="192.7" text-anchor="end">35,9%</text>
+<text x="24" y="217.9" >Python</text>
+<rect x="163.92" y="207.4" width="229.08" height="10.5" fill="#ebdbb2" rx="4" fill-opacity="0.15"/>
+<rect x="163.92" y="207.4" width="53.75" height="10.5" fill="#3572A5" rx="4" fill-opacity="1"/>
+<text x="456" y="217.9" text-anchor="end">23,5%</text>
+<text x="24" y="243.1" >TypeScript</text>
+<rect x="163.92" y="232.6" width="229.08" height="10.5" fill="#ebdbb2" rx="4" fill-opacity="0.15"/>
+<rect x="163.92" y="232.6" width="33.2" height="10.5" fill="#3178c6" rx="4" fill-opacity="1"/>
+<text x="456" y="243.1" text-anchor="end">14,5%</text>
+<text x="24" y="268.3" >JavaScript</text>
+<rect x="163.92" y="257.8" width="229.08" height="10.5" fill="#ebdbb2" rx="4" fill-opacity="0.15"/>
+<rect x="163.92" y="257.8" width="20.55" height="10.5" fill="#f1e05a" rx="4" fill-opacity="1"/>
+<text x="456" y="268.3" text-anchor="end">9,0%</text>
+<text x="24" y="293.5" >Jupyter Notebook</text>
+<rect x="163.92" y="283" width="229.08" height="10.5" fill="#ebdbb2" rx="4" fill-opacity="0.15"/>
+<rect x="163.92" y="283" width="18.97" height="10.5" fill="#DA5B0B" rx="4" fill-opacity="1"/>
+<text x="456" y="293.5" text-anchor="end">8,3%</text>
+<text x="24" y="318.7" >Outras</text>
+<rect x="163.92" y="308.2" width="229.08" height="10.5" fill="#ebdbb2" rx="4" fill-opacity="0.15"/>
+<rect x="163.92" y="308.2" width="20.39" height="10.5" fill="#8b949e" rx="4" fill-opacity="1"/>
+<text x="456" y="318.7" text-anchor="end">8,9%</text>
+<text x="456" y="349.5" text-anchor="end" font-size="11.2" fill-opacity="0.8">Dados de demonstração</text>
+</g>
+</svg>
