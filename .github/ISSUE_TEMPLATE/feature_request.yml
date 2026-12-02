@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest an improvement / Sugira uma melhoria
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: Please write in English or Portuguese. / Escreva em inglês ou português.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to improve? / O que você gostaria de melhorar?
+      description: Describe the use case or problem this would solve. / Descreva o caso de uso ou problema que a sugestão resolveria.
+      placeholder: A clear description of the need / Uma descrição clara da necessidade
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / Solução proposta
+      description: Describe how you imagine this working. / Descreva como você imagina essa funcionalidade.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or examples / Alternativas ou exemplos
+      description: Add alternatives, examples, or visual references if useful. / Inclua alternativas, exemplos ou referências visuais, se ajudar.

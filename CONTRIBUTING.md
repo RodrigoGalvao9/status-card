@@ -4,13 +4,13 @@ Thanks for helping improve Status Card. Issues and pull requests are welcome in 
 
 ## Reporting a problem
 
-Open an issue with:
+Choose the **Bug report** or **Feature request** form and include:
 
-- your `status.config.json`
-- the error from the workflow log, or a screenshot of the card
-- what you expected to happen
+- steps to reproduce and what you expected to happen
+- a relevant, redacted configuration snippet or workflow error
+- a screenshot for visual issues, if useful
 
-Never paste tokens or private repository names.
+Never paste tokens, credentials, or private repository names. Issues are welcome in English or Portuguese.
 
 ## Running locally
 
@@ -63,7 +63,7 @@ language in `translations` (`src/temas.mjs`).
 2. Make your change and add or update tests.
 3. Run the tests and `node exemplos/gerar.mjs`.
 4. Update both `README.md` and `README.pt-BR.md` when options change.
-5. Open the pull request. For visual changes, include a before and after image.
+5. Open the pull request using the template. For visual changes, include a before and after image.
 
 Commit messages start with `(FEAT)` for features or `(FIX)` for fixes, for example `(FEAT) add nord theme`.
 

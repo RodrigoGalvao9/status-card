@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a reproducible problem / Relate um problema reproduzível
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please write in English or Portuguese. / Escreva em inglês ou português.
+        Never include tokens, credentials, or private repository names. Redact workflow logs and configuration snippets. / Nunca inclua tokens, credenciais ou nomes de repositórios privados. Oculte dados sensíveis dos logs e da configuração.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened? / O que aconteceu?
+      description: Describe the problem and what you expected instead. / Descreva o problema e o resultado esperado.
+      placeholder: A clear description of the issue / Uma descrição clara do problema
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce / Etapas para reproduzir
+      description: Include the relevant settings or actions. / Inclua as opções ou ações relevantes.
+      placeholder: |
+        1. Set ...
+        2. Run ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant configuration / Configuração relevante
+      description: Include only the relevant, redacted part of status.config.json. / Inclua somente o trecho relevante e sem dados sensíveis do status.config.json.
+      placeholder: Paste a minimal JSON snippet / Cole um trecho JSON mínimo
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error or workflow logs / Erro ou logs do workflow
+      description: Redact tokens, credentials, and private repository names before posting. / Oculte tokens, credenciais e nomes de repositórios privados antes de publicar.
+      render: shell
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / Ambiente
+      description: Relevant runtime, operating system, or action version. / Versões relevantes do runtime, sistema operacional ou action.
+      placeholder: "e.g. GitHub Actions, Node 22 / ex.: GitHub Actions, Node 22"
