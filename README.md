@@ -180,6 +180,52 @@ Add your image to the repository as `data/fundo.jpg`, or point `fundo.imagem` to
 
 </details>
 
+### Catppuccin Mocha with a contribution heatmap
+
+![Catppuccin Mocha with a contribution heatmap](exemplos/en/catppuccin-mocha-calendario.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "idioma": "en",
+  "tema": "catppuccin-mocha",
+  "fonte": {"preset": "sistema"},
+  "calendarioContribuicoes": true,
+  "metricas": {
+    "formato": "grade",
+    "itens": ["sequenciaAtual", "maiorSequencia", "reviews", "anosGithub"]
+  },
+  "linguagens": {"formato": "barras", "max": 4}
+}
+```
+
+</details>
+
+### High contrast with a serif font and extra metrics
+
+![High-contrast theme with a serif font](exemplos/en/alto-contraste.svg)
+
+<details>
+<summary>Show status.config.json</summary>
+
+```json
+{
+  "idioma": "en",
+  "tema": "alto-contraste",
+  "fonte": {"preset": "serifa"},
+  "calendarioContribuicoes": true,
+  "metricas": {
+    "formato": "grade",
+    "itens": ["reviews", "reposContribuidos", "anosGithub", "sequenciaAtual", "maiorSequencia"]
+  },
+  "linguagens": {"formato": "barras", "max": 4}
+}
+```
+
+</details>
+
 ### Tokyo Night, horizontal and compact
 
 ![Tokyo Night horizontal compact card](exemplos/en/tokyo-night.svg)
@@ -350,6 +396,8 @@ Add your font file as `data/fonte.woff2`. Check that its license allows redistri
     "ignorarRepos": [],
     "cores": "tema"
   },
+  "calendarioContribuicoes": false,
+  "animacoes": true,
   "mostrarData": true,
   "fusoHorario": "America/Sao_Paulo"
 }
@@ -391,7 +439,7 @@ Every field is optional. Your values override the theme.
 
 | Key | Meaning | Default | Values |
 |---|---|---|---|
-| `tema` | theme | `sunset` | `sunset`, `escuro` (dark), `claro` (light), `dracula`, `nord`, `gruvbox`, `tokyo-night`, `transparente` |
+| `tema` | theme | `sunset` | `sunset`, `escuro` (dark), `claro` (light), `dracula`, `nord`, `gruvbox`, `tokyo-night`, `catppuccin-mocha`, `catppuccin-latte`, `rose-pine`, `one-dark`, `synthwave`, `alto-contraste`, `transparente` |
 | `idioma` | language | `pt` | `pt`, `en` |
 | `titulo` | title | by language | any text; `""` hides it |
 | `layout` | layout | `vertical` | `vertical`, `horizontal` |
@@ -408,12 +456,12 @@ Every field is optional. Your values override the theme.
 | `tamanho.raio` | corner radius, from 0 to 256 | 12 |
 | `tamanho.larguraBorda` | border width, from 0 to 8; set to 0 to hide it | 1 |
 | `tamanho.densidade` | `normal` or `compacta` (reduced vertical spacing) | `normal` |
-| `fonte.preset` | `sans`, `serif` or `mono` system font stack | none |
+| `fonte.preset` | `sans`, `sistema`, `serif`/`serifa` or `mono` system font stack | none |
 | `fonte.familia` | font family installed on the viewer's device | Segoe UI, Ubuntu… |
 | `fonte.tamanho` | base font size, from 8 to 48 | 14 |
 | `fonte.arquivo` | `.woff2`, `.woff`, `.ttf` or `.otf` file embedded in the card | none |
 
-The `nord`, `gruvbox` and `tokyo-night` themes join `sunset`, `escuro`, `claro`, `dracula` and `transparente`.
+Themes include Nord, Gruvbox, Tokyo Night, Catppuccin Mocha/Latte, Rosé Pine, One Dark, Synthwave and high contrast, alongside `sunset`, `escuro`, `claro`, `dracula` and `transparente`.
 When set, `fonte.preset` chooses the family stack; a supplied `fonte.arquivo` still takes precedence.
 
 ### Background and colors
@@ -438,7 +486,29 @@ Image and font paths are relative to the configuration file. Both are embedded i
 | Key | Values |
 |---|---|
 | `metricas.formato` | `lista` (list), `grade` (grid), `oculto` (hidden) |
-| `metricas.itens` | in display order: `contribuicoes` (contributions), `commits`, `prs`, `issues`, `repos`, `estrelas` (stars), `seguidores` (followers) |
+| `metricas.itens` | in display order: `contribuicoes`, `commits`, `prs`, `issues`, `reviews`, `reposContribuidos`, `anosGithub`, `sequenciaAtual`, `maiorSequencia`, `repos`, `estrelas`, `seguidores` |
+
+`reviews` follows the contribution period setting. `reposContribuidos` counts repositories across your GitHub contribution history, and `anosGithub` counts completed years since account creation. Streaks are calculated from the latest year of daily contributions.
+
+| Key | Meaning | Default |
+|---|---|---|
+| `calendarioContribuicoes` | show the last-year contribution heatmap | `false` |
+| `animacoes` | animate language bars; automatically disabled when the viewer prefers reduced motion | `true` |
+
+### Contribution period
+
+By default, contribution metrics use GitHub's default period (the last year). Set `periodoContribuicoes.inicio` to use a custom range; `fim` is optional and defaults to now:
+
+```json
+{
+  "periodoContribuicoes": {
+    "inicio": "criacao",
+    "fim": "agora"
+  }
+}
+```
+
+Use `"criacao"` to start on the account creation date, or a `YYYY-MM-DD` date for a custom start. `fim` accepts `"agora"` or a `YYYY-MM-DD` date; date boundaries are interpreted in UTC and include the whole day. Multi-year ranges are fetched in smaller requests. This setting affects contributions, commits, pull requests, and issues.
 
 ### Repositories
 

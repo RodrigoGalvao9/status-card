@@ -165,6 +165,50 @@ Coloque sua imagem no repositório como `data/fundo.jpg`, ou aponte `fundo.image
 
 </details>
 
+### Catppuccin Mocha com mapa de contribuições
+
+![Catppuccin Mocha com mapa de contribuições](exemplos/catppuccin-mocha-calendario.svg)
+
+<details>
+<summary>Ver status.config.json</summary>
+
+```json
+{
+  "tema": "catppuccin-mocha",
+  "fonte": {"preset": "sistema"},
+  "calendarioContribuicoes": true,
+  "metricas": {
+    "formato": "grade",
+    "itens": ["sequenciaAtual", "maiorSequencia", "reviews", "anosGithub"]
+  },
+  "linguagens": {"formato": "barras", "max": 4}
+}
+```
+
+</details>
+
+### Alto contraste com fonte serifa e métricas extras
+
+![Tema de alto contraste com fonte serifa](exemplos/alto-contraste.svg)
+
+<details>
+<summary>Ver status.config.json</summary>
+
+```json
+{
+  "tema": "alto-contraste",
+  "fonte": {"preset": "serifa"},
+  "calendarioContribuicoes": true,
+  "metricas": {
+    "formato": "grade",
+    "itens": ["reviews", "reposContribuidos", "anosGithub", "sequenciaAtual", "maiorSequencia"]
+  },
+  "linguagens": {"formato": "barras", "max": 4}
+}
+```
+
+</details>
+
 ### Tokyo Night horizontal e compacto
 
 ![Card Tokyo Night horizontal e compacto](exemplos/tokyo-night.svg)
@@ -334,6 +378,8 @@ Coloque o arquivo como `data/fonte.woff2` e confira se a licença permite redist
     "ignorarRepos": [],
     "cores": "tema"
   },
+  "calendarioContribuicoes": false,
+  "animacoes": true,
   "mostrarData": true,
   "fusoHorario": "America/Sao_Paulo"
 }
@@ -375,7 +421,7 @@ Todos os campos são opcionais. O que você definir sobrescreve o tema.
 
 | Campo | Padrão | Valores |
 |---|---|---|
-| `tema` | `sunset` | `sunset`, `escuro`, `claro`, `dracula`, `nord`, `gruvbox`, `tokyo-night`, `transparente` |
+| `tema` | `sunset` | `sunset`, `escuro`, `claro`, `dracula`, `nord`, `gruvbox`, `tokyo-night`, `catppuccin-mocha`, `catppuccin-latte`, `rose-pine`, `one-dark`, `synthwave`, `alto-contraste`, `transparente` |
 | `idioma` | `pt` | `pt`, `en` |
 | `titulo` | conforme idioma | texto; `""` esconde |
 | `layout` | `vertical` | `vertical`, `horizontal` |
@@ -392,12 +438,12 @@ Todos os campos são opcionais. O que você definir sobrescreve o tema.
 | `tamanho.raio` | 12 | arredondamento dos cantos, de 0 a 256 |
 | `tamanho.larguraBorda` | 1 | espessura da borda, de 0 a 8; 0 remove a borda |
 | `tamanho.densidade` | `normal` | `normal` ou `compacta`, reduzindo os espaços verticais |
-| `fonte.preset` | — | `sans`, `serif` ou `mono`; usa famílias instaladas no dispositivo |
+| `fonte.preset` | — | `sans`, `sistema`, `serif`/`serifa` ou `mono`; usa famílias instaladas no dispositivo |
 | `fonte.familia` | Segoe UI, Ubuntu… | fontes instaladas em quem visualiza |
 | `fonte.tamanho` | 14 | tamanho base do texto, de 8 a 48 |
 | `fonte.arquivo` | — | `.woff2`, `.woff`, `.ttf` ou `.otf`, embutido no card |
 
-Os temas `nord`, `gruvbox` e `tokyo-night` complementam `sunset`, `escuro`, `claro`, `dracula` e `transparente`.
+Além de `sunset`, `escuro`, `claro`, `dracula` e `transparente`, há os temas Nord, Gruvbox, Tokyo Night, Catppuccin Mocha/Latte, Rosé Pine, One Dark, Synthwave e alto contraste.
 Quando `fonte.preset` é definido, ele escolhe a família; `fonte.arquivo`, se informado, continua tendo prioridade.
 Use `fonte.arquivo` para a fonte aparecer igual para todos, e confira se a licença dela permite redistribuição.
 
@@ -421,7 +467,29 @@ Prefira arquivos pequenos: eles são embutidos no SVG.
 | Campo | Valores |
 |---|---|
 | `metricas.formato` | `lista`, `grade`, `oculto` |
-| `metricas.itens` | `contribuicoes`, `commits`, `prs`, `issues`, `repos`, `estrelas`, `seguidores` (na ordem desejada) |
+| `metricas.itens` | `contribuicoes`, `commits`, `prs`, `issues`, `reviews`, `reposContribuidos`, `anosGithub`, `sequenciaAtual`, `maiorSequencia`, `repos`, `estrelas`, `seguidores` (na ordem desejada) |
+
+`reviews` acompanha o período configurado para contribuições. `reposContribuidos` conta os repositórios de todo o histórico de contribuições no GitHub; `anosGithub` mostra anos completos desde a criação da conta. As sequências são calculadas com base nos dias de contribuição do último ano.
+
+| Campo | Significado | Padrão |
+|---|---|---|
+| `calendarioContribuicoes` | mostra o mapa de calor das contribuições do último ano | `false` |
+| `animacoes` | anima as barras de linguagens; desativa automaticamente para quem prefere movimento reduzido | `true` |
+
+### Período das contribuições
+
+Por padrão, as métricas usam o período padrão do GitHub (o último ano). Defina `periodoContribuicoes.inicio` para escolher um intervalo; `fim` é opcional e, se omitido, usa o momento da execução:
+
+```json
+{
+  "periodoContribuicoes": {
+    "inicio": "criacao",
+    "fim": "agora"
+  }
+}
+```
+
+Use `"criacao"` para começar na data de criação da conta ou uma data `AAAA-MM-DD` para definir o início. `fim` aceita `"agora"` ou uma data `AAAA-MM-DD`; as datas são interpretadas em UTC e incluem o dia inteiro. Períodos de vários anos são consultados em intervalos menores. A opção afeta contribuições, commits, PRs e issues.
 
 ### Repositórios
 

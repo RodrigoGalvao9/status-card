@@ -1,0 +1,12 @@
+{
+  "tema": "catppuccin-mocha",
+  "idioma": "en",
+  "titulo": "Activity and streaks",
+  "fonte": {"preset": "sistema"},
+  "calendarioContribuicoes": true,
+  "metricas": {
+    "formato": "grade",
+    "itens": ["sequenciaAtual", "maiorSequencia", "reviews", "anosGithub"]
+  },
+  "linguagens": {"formato": "barras", "max": 4}
+}

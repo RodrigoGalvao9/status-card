@@ -1,0 +1,12 @@
+{
+  "tema": "alto-contraste",
+  "idioma": "en",
+  "titulo": "GitHub overview",
+  "fonte": {"preset": "serifa"},
+  "calendarioContribuicoes": true,
+  "metricas": {
+    "formato": "grade",
+    "itens": ["reviews", "reposContribuidos", "anosGithub", "sequenciaAtual", "maiorSequencia"]
+  },
+  "linguagens": {"formato": "barras", "max": 4}
+}
