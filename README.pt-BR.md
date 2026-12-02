@@ -127,6 +127,64 @@ Coloque sua imagem no repositório como `data/fundo.jpg`, ou aponte `fundo.image
 
 </details>
 
+### Nord com métricas e gráfico de rosca
+
+![Tema Nord com gráfico de rosca](exemplos/nord.svg)
+
+<details>
+<summary>Ver status.config.json</summary>
+
+```json
+{
+  "tema": "nord",
+  "idioma": "pt",
+  "titulo": "Atividade e linguagens",
+  "metricas": {"formato": "grade", "itens": ["contribuicoes", "commits", "prs", "seguidores"]},
+  "linguagens": {"formato": "rosca", "max": 5}
+}
+```
+
+</details>
+
+### Gruvbox com fonte monoespaçada e barras
+
+![Tema Gruvbox com fonte monoespaçada](exemplos/gruvbox.svg)
+
+<details>
+<summary>Ver status.config.json</summary>
+
+```json
+{
+  "tema": "gruvbox",
+  "idioma": "pt",
+  "fonte": {"preset": "mono"},
+  "metricas": {"formato": "lista", "itens": ["commits", "estrelas", "repos"]},
+  "linguagens": {"formato": "barras", "max": 5}
+}
+```
+
+</details>
+
+### Tokyo Night horizontal e compacto
+
+![Card Tokyo Night horizontal e compacto](exemplos/tokyo-night.svg)
+
+<details>
+<summary>Ver status.config.json</summary>
+
+```json
+{
+  "tema": "tokyo-night",
+  "idioma": "pt",
+  "layout": "horizontal",
+  "tamanho": {"densidade": "compacta"},
+  "metricas": {"formato": "grade", "itens": ["contribuicoes", "commits", "estrelas", "repos"]},
+  "linguagens": {"formato": "blocos", "max": 4}
+}
+```
+
+</details>
+
 ### Claro, horizontal, em blocos
 
 ![Claro, horizontal, em blocos](exemplos/claro-horizontal.svg)
@@ -185,6 +243,49 @@ Coloque sua imagem no repositório como `data/fundo.jpg`, ou aponte `fundo.image
 </details>
 
 Coloque o arquivo como `data/fonte.woff2` e confira se a licença permite redistribuição.
+
+### Tipografia compacta e borda personalizada
+
+![Card compacto com fonte monoespaçada](exemplos/tipografia-compacta.svg)
+
+<details>
+<summary>Ver status.config.json</summary>
+
+```json
+{
+  "tema": "nord",
+  "idioma": "pt",
+  "titulo": "Meu resumo técnico",
+  "tamanho": {"largura": 420, "margem": 18, "raio": 16, "larguraBorda": 2, "densidade": "compacta"},
+  "fonte": {"preset": "mono", "tamanho": 12},
+  "metricas": {"formato": "grade", "itens": ["contribuicoes", "commits", "prs", "repos"]},
+  "linguagens": {"formato": "lista", "max": 4}
+}
+```
+
+</details>
+
+### Painel horizontal com degradê
+
+![Painel horizontal com degradê personalizado](exemplos/painel-degrade.svg)
+
+<details>
+<summary>Ver status.config.json</summary>
+
+```json
+{
+  "tema": "sunset",
+  "idioma": "pt",
+  "titulo": "Meu painel de atividade",
+  "layout": "horizontal",
+  "fundo": {"cores": ["#102a43", "#243b53", "#486581"], "angulo": 45},
+  "cores": {"texto": "#f0f4f8", "titulo": "#bcccdc", "destaque": "#ffb86c", "borda": "#627d98"},
+  "metricas": {"formato": "grade", "itens": ["contribuicoes", "commits", "estrelas", "repos"]},
+  "linguagens": {"formato": "rosca", "max": 4}
+}
+```
+
+</details>
 
 ### Todas as opções
 
@@ -274,7 +375,7 @@ Todos os campos são opcionais. O que você definir sobrescreve o tema.
 
 | Campo | Padrão | Valores |
 |---|---|---|
-| `tema` | `sunset` | `sunset`, `escuro`, `claro`, `dracula`, `transparente` |
+| `tema` | `sunset` | `sunset`, `escuro`, `claro`, `dracula`, `nord`, `gruvbox`, `tokyo-night`, `transparente` |
 | `idioma` | `pt` | `pt`, `en` |
 | `titulo` | conforme idioma | texto; `""` esconde |
 | `layout` | `vertical` | `vertical`, `horizontal` |
@@ -285,14 +386,19 @@ Todos os campos são opcionais. O que você definir sobrescreve o tema.
 
 | Campo | Padrão | Descrição |
 |---|---|---|
-| `tamanho.largura` | 480 (horizontal: 760) | mínimo 300 (horizontal: 600) |
-| `tamanho.escala` | 1 | amplia ou reduz o card inteiro |
-| `tamanho.margem` | 24 | espaço interno |
-| `tamanho.raio` | 12 | arredondamento dos cantos |
+| `tamanho.largura` | 480 (horizontal: 760) | 300–4096 (horizontal: mínimo 600) |
+| `tamanho.escala` | 1 | escala de 0.25 a 4 |
+| `tamanho.margem` | 24 | espaço interno, de 0 a 128 |
+| `tamanho.raio` | 12 | arredondamento dos cantos, de 0 a 256 |
+| `tamanho.larguraBorda` | 1 | espessura da borda, de 0 a 8; 0 remove a borda |
+| `tamanho.densidade` | `normal` | `normal` ou `compacta`, reduzindo os espaços verticais |
+| `fonte.preset` | — | `sans`, `serif` ou `mono`; usa famílias instaladas no dispositivo |
 | `fonte.familia` | Segoe UI, Ubuntu… | fontes instaladas em quem visualiza |
-| `fonte.tamanho` | 14 | tamanho base do texto |
+| `fonte.tamanho` | 14 | tamanho base do texto, de 8 a 48 |
 | `fonte.arquivo` | — | `.woff2`, `.woff`, `.ttf` ou `.otf`, embutido no card |
 
+Os temas `nord`, `gruvbox` e `tokyo-night` complementam `sunset`, `escuro`, `claro`, `dracula` e `transparente`.
+Quando `fonte.preset` é definido, ele escolhe a família; `fonte.arquivo`, se informado, continua tendo prioridade.
 Use `fonte.arquivo` para a fonte aparecer igual para todos, e confira se a licença dela permite redistribuição.
 
 ### Fundo e cores
@@ -300,10 +406,10 @@ Use `fonte.arquivo` para a fonte aparecer igual para todos, e confira se a licen
 | Campo | Descrição |
 |---|---|
 | `fundo.cores` | uma cor = sólido; duas ou mais = degradê |
-| `fundo.angulo` | direção do degradê em graus (padrão 135) |
+| `fundo.angulo` | direção do degradê em graus, de 0 a 360 (padrão 135) |
 | `fundo.imagem` | `.png`, `.jpg`, `.gif` ou `.webp` |
 | `fundo.ajuste` | `cobrir` (corta as sobras) ou `conter` |
-| `fundo.escurecer` | 0 a 1, camada escura sobre a imagem (padrão 0.45) |
+| `fundo.escurecer` | de 0 a 1, camada escura sobre a imagem (padrão 0.45) |
 | `fundo.transparente` | `true` remove o fundo |
 | `cores.texto`, `cores.titulo`, `cores.destaque`, `cores.borda` | qualquer cor CSS |
 
@@ -345,7 +451,7 @@ já seguem as regras do GitHub para organizações e forks.
 | Campo | Padrão | Valores |
 |---|---|---|
 | `linguagens.formato` | `barra` | `barra`, `barras`, `rosca`, `pizza`, `blocos`, `lista`, `oculto` |
-| `linguagens.max` | 6 | quantidade exibida |
+| `linguagens.max` | 6 | quantidade exibida, de 1 a 50 |
 | `linguagens.agruparOutras` | `true` | soma o restante em "Outras" |
 | `linguagens.ignorar` | `[]` | nomes de linguagens |
 | `linguagens.ignorarRepos` | `[]` | nomes de repositórios |

@@ -1,5 +1,5 @@
-// privacy: só repositórios públicos entram: nome ou linguagem de repo privado nunca vai para o card
-const camposRepo = `
+// Only public repositories are included; private repository names and languages never reach the card.
+const repositoryFields = `
   name
   nameWithOwner
   isPrivate
@@ -8,8 +8,8 @@ const camposRepo = `
     edges { size node { name color } }
   }`;
 
-const consulta = `
-query($login: String!, $cursor: String, $afiliacoes: [RepositoryAffiliation]) {
+const profileQuery = `
+query($login: String!, $cursor: String, $affiliations: [RepositoryAffiliation]) {
   user(login: $login) {
     followers { totalCount }
     contributionsCollection {
@@ -18,95 +18,105 @@ query($login: String!, $cursor: String, $afiliacoes: [RepositoryAffiliation]) {
       totalIssueContributions
       contributionCalendar { totalContributions }
     }
-    repositories(first: 100, after: $cursor, ownerAffiliations: $afiliacoes, isFork: false, privacy: PUBLIC) {
+    repositories(first: 100, after: $cursor, ownerAffiliations: $affiliations, isFork: false, privacy: PUBLIC) {
       pageInfo { hasNextPage endCursor }
-      nodes { ${camposRepo} }
+      nodes { ${repositoryFields} }
     }
   }
 }`;
 
-const consultaExtra = `
-query($dono: String!, $nome: String!) {
-  repository(owner: $dono, name: $nome) { isFork ${camposRepo} }
+const extraRepositoryQuery = `
+query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) { isFork ${repositoryFields} }
 }`;
 
-const padraoNome = /^[\w.-]+\/[\w.-]+$/;
+const repositoryNamePattern = /^[\w.-]+\/[\w.-]+$/;
 
-async function graphql(token, usuario, query, variables) {
-  const resposta = await fetch('https://api.github.com/graphql', {
+async function requestGraphQL(token, username, queryText, variables) {
+  const response = await fetch('https://api.github.com/graphql', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'User-Agent': usuario },
-    body: JSON.stringify({ query, variables }),
+    headers: { Authorization: `Bearer ${token}`, 'User-Agent': username },
+    body: JSON.stringify({ query: queryText, variables }),
   });
-  const corpo = await resposta.json();
-  // falha o job em vez de commitar um card zerado
-  if (!resposta.ok || corpo.errors) {
-    throw new Error(`GraphQL ${resposta.status}: ${JSON.stringify(corpo.errors ?? corpo)}`);
+  const body = await response.json();
+  // Fail the job instead of committing an empty card.
+  const errors = body?.errors;
+  if (!response.ok || errors) {
+    throw new Error(`GraphQL ${response.status}: ${JSON.stringify(errors ?? body)}`);
   }
-  return corpo.data;
+  if (!body || typeof body !== 'object' || !body.data || typeof body.data !== 'object') {
+    throw new Error(`GraphQL ${response.status}: response does not contain valid data`);
+  }
+  return body.data;
 }
 
-const converter = (r) => ({
-  nome: r.name,
-  completo: r.nameWithOwner,
-  estrelas: r.stargazerCount,
-  linguagens: r.languages.edges.map(({ size, node }) => ({ nome: node.name, cor: node.color, bytes: size })),
+const convertRepository = (repository) => ({
+  name: repository.name,
+  fullName: repository.nameWithOwner,
+  stars: repository.stargazerCount,
+  languages: repository.languages.edges.map(({ size, node }) => ({ name: node.name, color: node.color, bytes: size })),
 });
 
-export async function buscarDados(usuario, token, opcoes = {}) {
-  if (!usuario || !token) throw new Error('Defina USUARIO e GITHUB_TOKEN (ou use --demo)');
+export async function fetchProfileData(username, token, options = {}) {
+  if (!username || !token) throw new Error('Set USUARIO and GITHUB_TOKEN (or use --demo)');
 
-  const { organizacoes = false, extras = [] } = opcoes;
-  if (typeof organizacoes !== 'boolean') throw new Error('repositorios.organizacoes deve ser true ou false');
-  if (!Array.isArray(extras)) throw new Error('repositorios.extras deve ser uma lista de "dono/repositorio"');
-  for (const nome of extras) {
-    if (typeof nome !== 'string' || !padraoNome.test(nome)) {
-      throw new Error(`repositorios.extras inválido: "${nome}". Use o formato "dono/repositorio"`);
+  const { organizacoes = false, extras = [] } = options;
+  if (typeof organizacoes !== 'boolean') throw new Error('repositorios.organizacoes must be true or false');
+  if (!Array.isArray(extras)) throw new Error('repositorios.extras must be a list of "owner/repository" values');
+  for (const repositoryName of extras) {
+    if (typeof repositoryName !== 'string' || !repositoryNamePattern.test(repositoryName)) {
+      throw new Error(`Invalid repositorios.extras value "${repositoryName}". Use "owner/repository" format`);
     }
   }
 
-  // COLLABORATOR cobre repositórios de terceiros em que você foi adicionado
-  const afiliacoes = organizacoes ? ['OWNER', 'ORGANIZATION_MEMBER', 'COLLABORATOR'] : ['OWNER'];
+  // COLLABORATOR includes repositories owned by others where the user was added.
+  const affiliations = organizacoes ? ['OWNER', 'ORGANIZATION_MEMBER', 'COLLABORATOR'] : ['OWNER'];
 
-  let perfil;
+  let profile;
   let cursor = null;
-  const repos = [];
+  const repositories = [];
   do {
-    const dados = await graphql(token, usuario, consulta, { login: usuario, cursor, afiliacoes });
-    if (!dados?.user) throw new Error(`Usuário não encontrado: ${usuario}`);
-    perfil = dados.user;
-    repos.push(...perfil.repositories.nodes.filter((r) => !r.isPrivate).map(converter));
-    const { hasNextPage, endCursor } = perfil.repositories.pageInfo;
+    const data = await requestGraphQL(token, username, profileQuery, { login: username, cursor, affiliations });
+    if (!data?.user) throw new Error(`GitHub user not found: ${username}`);
+    profile = data.user;
+    if (!Array.isArray(profile.repositories?.nodes) || typeof profile.repositories?.pageInfo?.hasNextPage !== 'boolean') {
+      throw new Error('Invalid GraphQL response: repository list is missing');
+    }
+    repositories.push(...profile.repositories.nodes.filter((repository) => !repository.isPrivate).map(convertRepository));
+    const { hasNextPage, endCursor } = profile.repositories.pageInfo;
+    if (hasNextPage && (typeof endCursor !== 'string' || !endCursor)) {
+      throw new Error('Invalid GraphQL response: pagination cursor is missing');
+    }
     cursor = hasNextPage ? endCursor : null;
   } while (cursor);
 
-  // repositórios escolhidos pelo nome: podem ser de organizações ou forks
-  const jaIncluidos = new Set(repos.map((r) => r.completo.toLowerCase()));
-  for (const completo of extras) {
-    if (jaIncluidos.has(completo.toLowerCase())) continue;
-    const [dono, nome] = completo.split('/');
-    const dados = await graphql(token, usuario, consultaExtra, { dono, nome });
-    const repo = dados?.repository;
-    if (!repo) throw new Error(`Repositório não encontrado ou sem acesso: ${completo}`);
-    if (repo.isPrivate) {
-      console.warn(`Aviso: ${completo} é privado e foi ignorado`);
+  // Explicit repositories can belong to organizations or be forks.
+  const includedRepositories = new Set(repositories.map((repository) => repository.fullName.toLowerCase()));
+  for (const fullName of extras) {
+    if (includedRepositories.has(fullName.toLowerCase())) continue;
+    const [owner, name] = fullName.split('/');
+    const data = await requestGraphQL(token, username, extraRepositoryQuery, { owner, name });
+    const repository = data?.repository;
+    if (!repository) throw new Error(`Repository not found or inaccessible: ${fullName}`);
+    if (repository.isPrivate) {
+      console.warn(`Warning: ${fullName} is private and was skipped`);
       continue;
     }
-    jaIncluidos.add(repo.nameWithOwner.toLowerCase());
-    repos.push(converter(repo));
+    includedRepositories.add(repository.nameWithOwner.toLowerCase());
+    repositories.push(convertRepository(repository));
   }
 
-  const c = perfil.contributionsCollection;
+  const contributions = profile.contributionsCollection;
   return {
-    metricas: {
-      contribuicoes: c.contributionCalendar.totalContributions,
-      commits: c.totalCommitContributions,
-      prs: c.totalPullRequestContributions,
-      issues: c.totalIssueContributions,
-      repos: repos.length,
-      estrelas: repos.reduce((soma, r) => soma + r.estrelas, 0),
-      seguidores: perfil.followers.totalCount,
+    metrics: {
+      contribuicoes: contributions.contributionCalendar.totalContributions,
+      commits: contributions.totalCommitContributions,
+      prs: contributions.totalPullRequestContributions,
+      issues: contributions.totalIssueContributions,
+      repos: repositories.length,
+      estrelas: repositories.reduce((sum, repository) => sum + repository.stars, 0),
+      seguidores: profile.followers.totalCount,
     },
-    repos,
+    repositories,
   };
 }

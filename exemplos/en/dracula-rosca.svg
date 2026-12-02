@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="275" viewBox="0 0 480 275" role="img" aria-label="Where I code">
-<defs><clipPath id="recorte"><rect width="480" height="275" rx="12"/></clipPath></defs>
-<g clip-path="url(#recorte)"><rect width="480" height="275" fill="#282a36"/></g>
-<rect x="0.5" y="0.5" width="479" height="274" rx="12" fill="none" stroke="#44475a"/>
+<defs><clipPath id="clip"><rect width="480" height="275" rx="12"/></clipPath></defs>
+<g clip-path="url(#clip)"><rect width="480" height="275" fill="#282a36"/></g>
+<rect x="0.5" y="0.5" width="479" height="274" rx="12" fill="none" stroke="#44475a" stroke-width="1"/>
 <g fill="#f8f8f2" font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif" font-size="14">
 <text x="24" y="43.6" font-size="20.3" font-weight="700" fill="#ff79c6">Where I code</text>
 <text x="24" y="73" font-weight="700" fill="#ff79c6">Top languages</text>

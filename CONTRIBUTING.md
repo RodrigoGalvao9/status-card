@@ -37,20 +37,20 @@ node exemplos/gerar.mjs                        # rebuilds every example card
 
 ## Common changes
 
-**New theme:** add an entry to `temas` in `src/temas.mjs`. It is validated and tested automatically.
+**New theme:** add an entry to `themes` in `src/temas.mjs`. It is validated and tested automatically.
 
-**New language format:** add its name to the `linguagens.formato` list and a `case` in `desenharLinguagens`
+**New language format:** add its name to the `linguagens.formato` list and a `case` in `drawLanguages`
 (`src/card.mjs`), then add it to the formats in `test/card.test.mjs`.
 
 **New metric:** return it from `src/dados.mjs`, add a value to `src/demo.json` and add its labels for every
-language in `textos` (`src/temas.mjs`).
+language in `translations` (`src/temas.mjs`).
 
-**New label language:** add an entry to `textos`, with the same keys as `en`.
+**New label language:** add an entry to `translations`, with the same keys as `en`.
 
 ## Guidelines
 
 - Keep it dependency-free.
-- Code identifiers and configuration keys are in Portuguese. Follow the surrounding style.
+- Use English for internal identifiers, comments, and technical errors. Public configuration keys and enum values remain in Portuguese for compatibility.
 - Prefer small, focused changes over new abstractions.
 - Escape every value that comes from the configuration or the API before writing it into the SVG.
 - Only public repositories may be listed or measured. Do not change `privacy: PUBLIC` in the query.

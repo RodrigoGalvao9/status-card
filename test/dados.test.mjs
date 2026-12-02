@@ -1,71 +1,106 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { buscarDados } from '../src/dados.mjs';
+import { fetchProfileData } from '../src/dados.mjs';
 
 const original = globalThis.fetch;
 afterEach(() => { globalThis.fetch = original; });
 
-const repo = (nameWithOwner, extra = {}) => ({
+const repository = (nameWithOwner, extra = {}) => ({
   name: nameWithOwner.split('/')[1], nameWithOwner, isPrivate: false, stargazerCount: 1,
   languages: { edges: [{ size: 100, node: { name: 'C#', color: '#178600' } }] }, ...extra,
 });
 
-// responde à consulta do usuário (em páginas) e às consultas de repositório avulso
-function simular({ paginas, avulsos = {} }) {
-  const chamadas = [];
-  let pagina = 0;
+// Simulate paginated profile queries and individual repository lookups.
+function mockGraphQL({ pages, repositories = {} }) {
+  const calls = [];
+  let pageIndex = 0;
   globalThis.fetch = async (_url, { body }) => {
     const { query, variables } = JSON.parse(body);
-    chamadas.push(variables);
-    const dados = query.includes('repository(owner')
-      ? { repository: avulsos[`${variables.dono}/${variables.nome}`] ?? null }
+    calls.push(variables);
+    const data = query.includes('repository(owner')
+      ? { repository: repositories[`${variables.owner}/${variables.name}`] ?? null }
       : { user: {
           followers: { totalCount: 3 },
           contributionsCollection: { totalCommitContributions: 1, totalPullRequestContributions: 1, totalIssueContributions: 1, contributionCalendar: { totalContributions: 3 } },
-          repositories: { pageInfo: { hasNextPage: pagina + 1 < paginas.length, endCursor: 'x' }, nodes: paginas[pagina++] },
+          repositories: { pageInfo: { hasNextPage: pageIndex + 1 < pages.length, endCursor: 'x' }, nodes: pages[pageIndex++] },
         } };
-    return { ok: true, status: 200, json: async () => ({ data: dados }) };
+    return { ok: true, status: 200, json: async () => ({ data }) };
   };
-  return chamadas;
+  return calls;
 }
 
-test('por padrão pede só repositórios próprios e conta o que veio', async () => {
-  const chamadas = simular({ paginas: [[repo('eu/a')], [repo('eu/b')]] });
-  const { metricas, repos } = await buscarDados('eu', 't');
-  assert.deepEqual(chamadas[0].afiliacoes, ['OWNER']);
-  assert.equal(repos.length, 2);
-  assert.equal(metricas.repos, 2);
-  assert.equal(metricas.estrelas, 2);
+test('defaults to owned repositories and counts the returned data', async () => {
+  const calls = mockGraphQL({ pages: [[repository('me/a')], [repository('me/b')]] });
+  const { metrics, repositories } = await fetchProfileData('me', 'token');
+  assert.deepEqual(calls[0].affiliations, ['OWNER']);
+  assert.equal(repositories.length, 2);
+  assert.equal(metrics.repos, 2);
+  assert.equal(metrics.estrelas, 2);
 });
 
-test('organizacoes: true amplia as afiliações', async () => {
-  const chamadas = simular({ paginas: [[repo('org/x')]] });
-  await buscarDados('eu', 't', { organizacoes: true });
-  assert.deepEqual(chamadas[0].afiliacoes, ['OWNER', 'ORGANIZATION_MEMBER', 'COLLABORATOR']);
+test('enabling organization repositories expands repository affiliations', async () => {
+  const calls = mockGraphQL({ pages: [[repository('org/x')]] });
+  await fetchProfileData('me', 'token', { organizacoes: true });
+  assert.deepEqual(calls[0].affiliations, ['OWNER', 'ORGANIZATION_MEMBER', 'COLLABORATOR']);
 });
 
-test('extras entram, ignorando duplicados e privados', async () => {
-  const aviso = console.warn; const avisos = [];
-  console.warn = (m) => avisos.push(m);
+test('extra repositories are added without duplicates or private repositories', async () => {
+  const originalWarn = console.warn; const warnings = [];
+  console.warn = (message) => warnings.push(message);
   try {
-    simular({
-      paginas: [[repo('eu/a')]],
-      avulsos: { 'Org/back': repo('Org/back', { isFork: false }), 'Org/priv': repo('Org/priv', { isPrivate: true }), 'eu/a': repo('eu/a') },
+    mockGraphQL({
+      pages: [[repository('me/a')]],
+      repositories: { 'Org/back': repository('Org/back', { isFork: false }), 'Org/private': repository('Org/private', { isPrivate: true }), 'me/a': repository('me/a') },
     });
-    const { repos } = await buscarDados('eu', 't', { extras: ['Org/back', 'org/BACK', 'Org/priv', 'EU/a'] });
-    assert.deepEqual(repos.map((r) => r.completo), ['eu/a', 'Org/back']);
-    assert.match(avisos[0], /Org\/priv é privado/);
-  } finally { console.warn = aviso; }
+    const { repositories: result } = await fetchProfileData('me', 'token', { extras: ['Org/back', 'org/BACK', 'Org/private', 'ME/a'] });
+    assert.deepEqual(result.map((item) => item.fullName), ['me/a', 'Org/back']);
+    assert.match(warnings[0], /Org\/private is private/);
+  } finally { console.warn = originalWarn; }
 });
 
-test('repositório avulso inexistente falha com o nome', async () => {
-  simular({ paginas: [[]] });
-  await assert.rejects(buscarDados('eu', 't', { extras: ['Org/nao-existe'] }), /Org\/nao-existe/);
+test('missing extra repositories fail with their name', async () => {
+  mockGraphQL({ pages: [[]] });
+  await assert.rejects(fetchProfileData('me', 'token', { extras: ['Org/missing'] }), /Org\/missing/);
 });
 
-test('opções inválidas falham antes de chamar a API', async () => {
-  globalThis.fetch = async () => { throw new Error('não deveria chamar'); };
-  await assert.rejects(buscarDados('eu', 't', { extras: ['semBarra'] }), /extras inválido/);
-  await assert.rejects(buscarDados('eu', 't', { extras: 'Org/x' }), /lista/);
-  await assert.rejects(buscarDados('eu', 't', { organizacoes: 'sim' }), /true ou false/);
+test('invalid options fail before calling the API', async () => {
+  globalThis.fetch = async () => { throw new Error('unexpected API request'); };
+  await assert.rejects(fetchProfileData('me', 'token', { extras: ['missingSlash'] }), /Invalid repositorios\.extras/);
+  await assert.rejects(fetchProfileData('me', 'token', { extras: 'Org/repo' }), /must be a list/);
+  await assert.rejects(fetchProfileData('me', 'token', { organizacoes: 'yes' }), /must be true or false/);
+});
+
+test('HTTP and GraphQL errors fail explicitly', async () => {
+  globalThis.fetch = async () => ({ ok: false, status: 401, json: async () => ({ message: 'Unauthorized' }) });
+  await assert.rejects(fetchProfileData('me', 'token'), /GraphQL 401/);
+
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ errors: [{ message: 'Bad query' }] }) });
+  await assert.rejects(fetchProfileData('me', 'token'), /Bad query/);
+});
+
+test('GraphQL responses without data or repositories fail clearly', async () => {
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
+  await assert.rejects(fetchProfileData('me', 'token'), /response does not contain valid data/);
+
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ data: { user: { repositories: { nodes: null, pageInfo: {} } } } }),
+  });
+  await assert.rejects(fetchProfileData('me', 'token'), /repository list is missing/);
+});
+
+test('a missing next-page cursor fails instead of silently stopping pagination', async () => {
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      data: {
+        user: {
+          repositories: { nodes: [], pageInfo: { hasNextPage: true, endCursor: null } },
+        },
+      },
+    }),
+  });
+  await assert.rejects(fetchProfileData('me', 'token'), /pagination cursor is missing/);
 });
