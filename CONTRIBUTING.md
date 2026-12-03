@@ -2,6 +2,12 @@
 
 Thanks for helping improve Status Card. Issues and pull requests are welcome in English or Portuguese.
 
+## Community policies
+
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security Policy](SECURITY.md)
+- [Accessibility statement](ACCESSIBILITY.md)
+
 ## Reporting a problem
 
 Choose the **Bug report** or **Feature request** form and include:
