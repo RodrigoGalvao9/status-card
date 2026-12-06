@@ -17,6 +17,12 @@ inputs:
   token:
     description: Token for the GraphQL API
     default: ${{ github.token }}
+  steam-api-key:
+    description: Steam Web API key (only used when steam.ativo is true in the configuration)
+    default: ""
+  steam-id:
+    description: SteamID64, profile URL (steamcommunity.com/id/name or /profiles/ID) or custom profile name (only used when steam.ativo is true)
+    default: ""
   demo:
     description: Set to "true" to render demo data
     default: "false"
@@ -31,5 +37,7 @@ runs:
         SAIDA: ${{ inputs.saida }}
         USUARIO: ${{ inputs.usuario }}
         GITHUB_TOKEN: ${{ inputs.token }}
+        STEAM_API_KEY: ${{ inputs.steam-api-key }}
+        STEAM_ID: ${{ inputs.steam-id }}
         DEMO: ${{ inputs.demo }}
       run: node "$GITHUB_ACTION_PATH/src/gerar.mjs"

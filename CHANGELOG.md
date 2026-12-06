@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.3
+
+- Add an optional Steam block (`steam`): top games by total or recent hours, plus `steamJogos`, `steamHoras` and `steamHorasRecentes` metrics. Uses the Steam Web API through the new `steam-api-key` and `steam-id` inputs; off by default.
+- `steam-id` accepts a SteamID64, a profile URL (`steamcommunity.com/id/name` or `/profiles/ID`) or a custom profile name; custom names are resolved with `ResolveVanityURL`.
+
 ## v1.1.2
 
 - Add configurable contribution periods, including totals from profile creation.

@@ -11,7 +11,10 @@
     "maiorSequencia": 6,
     "repos": 21,
     "estrelas": 58,
-    "seguidores": 47
+    "seguidores": 47,
+    "steamJogos": 142,
+    "steamHoras": 1830,
+    "steamHorasRecentes": 14
   },
   "repositories": [
     {
@@ -63,5 +66,14 @@
     { "date": "2026-11-30", "count": 2 },
     { "date": "2026-12-01", "count": 3 },
     { "date": "2026-12-02", "count": 2 }
-  ]
+  ],
+  "steam": {
+    "games": [
+      { "name": "Hades", "hours": 212.5 },
+      { "name": "Factorio", "hours": 160.3 },
+      { "name": "Stardew Valley", "hours": 98 },
+      { "name": "Celeste", "hours": 41.7 },
+      { "name": "Terraria", "hours": 33.2 }
+    ]
+  }
 }

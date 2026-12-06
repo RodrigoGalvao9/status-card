@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: RodrigoGalvao9/status-card@v1.1.2
+      - uses: RodrigoGalvao9/status-card@v1.1.3
 
       - name: Commit if changed
         run: |
@@ -410,12 +410,12 @@ Add your font file as `data/fonte.woff2`. Check that its license allows redistri
 Repeat the step with a different configuration and output file:
 
 ```yaml
-      - uses: RodrigoGalvao9/status-card@v1.1.2
+      - uses: RodrigoGalvao9/status-card@v1.1.3
         with:
           config: stats.config.json
           saida: data/stats.svg
 
-      - uses: RodrigoGalvao9/status-card@v1.1.2
+      - uses: RodrigoGalvao9/status-card@v1.1.3
         with:
           config: languages.config.json
           saida: data/languages.svg
@@ -429,6 +429,8 @@ Repeat the step with a different configuration and output file:
 | `saida` | Path of the generated SVG | `data/status.svg` |
 | `usuario` | GitHub user | repository owner |
 | `token` | Token for the GraphQL API | the workflow token |
+| `steam-api-key` | Steam Web API key, only used when `steam.ativo` is `true` | none |
+| `steam-id` | SteamID64, profile URL or custom profile name, only used when `steam.ativo` is `true` | none |
 | `demo` | `"true"` renders demo data | `false` |
 
 ## Configuration
@@ -486,7 +488,7 @@ Image and font paths are relative to the configuration file. Both are embedded i
 | Key | Values |
 |---|---|
 | `metricas.formato` | `lista` (list), `grade` (grid), `oculto` (hidden) |
-| `metricas.itens` | in display order: `contribuicoes`, `commits`, `prs`, `issues`, `reviews`, `reposContribuidos`, `anosGithub`, `sequenciaAtual`, `maiorSequencia`, `repos`, `estrelas`, `seguidores` |
+| `metricas.itens` | in display order: `contribuicoes`, `commits`, `prs`, `issues`, `reviews`, `reposContribuidos`, `anosGithub`, `sequenciaAtual`, `maiorSequencia`, `repos`, `estrelas`, `seguidores` (plus `steamJogos`, `steamHoras`, `steamHorasRecentes` with the [Steam block](#steam-optional)) |
 
 `reviews` follows the contribution period setting. `reposContribuidos` counts repositories across your GitHub contribution history, and `anosGithub` counts completed years since account creation. Streaks are calculated from the latest year of daily contributions.
 
@@ -549,11 +551,45 @@ issues come from your profile contributions and follow GitHub's rules for organi
 
 With `agruparOutras: false`, percentages consider only the languages shown.
 
+### Steam (optional)
+
+Show your Steam library stats next to your GitHub stats. It is off by default and calls only the official Steam Web API (`api.steampowered.com`).
+
+1. Create a key at <https://steamcommunity.com/dev/apikey>. For `steam-id` you can use your profile URL (`https://steamcommunity.com/id/yourname` or `https://steamcommunity.com/profiles/7656...`), your custom profile name, or the 17-digit SteamID64. Custom names are resolved with Steam's `ResolveVanityURL` method on every run.
+2. Save the key as a repository secret (for example `STEAM_API_KEY`). Never commit it.
+3. In your Steam privacy settings, set **Game details** to **Public**.
+4. Pass both values to the action and enable the block:
+
+```yaml
+- uses: RodrigoGalvao9/status-card@v1.1.3
+  with:
+    steam-api-key: ${{ secrets.STEAM_API_KEY }}
+    steam-id: "https://steamcommunity.com/id/yourname"
+```
+
+```json
+{
+  "metricas": { "itens": ["contribuicoes", "commits", "steamJogos", "steamHoras"] },
+  "steam": { "ativo": true, "topJogos": 5, "ordenar": "total", "ocultarJogos": ["Some Game"] }
+}
+```
+
+| Key | Meaning | Default |
+|---|---|---|
+| `steam.ativo` | turn the Steam block on | `false` |
+| `steam.topJogos` | how many games to list, from 0 to 20 (`0` hides the list) | 5 |
+| `steam.ordenar` | `total` (all-time hours) or `recentes` (last two weeks) | `total` |
+| `steam.ocultarJogos` | game names (any case) or Steam app IDs to leave out of the list | `[]` |
+
+Extra metric ids for `metricas.itens`, available when `steam.ativo` is `true`: `steamJogos` (games in the library), `steamHoras` (total hours) and `steamHorasRecentes` (hours in the last two weeks).
+Hidden games are removed from the list only; the totals still count them. If Steam returns no game data (usually a private profile), the run fails with a message instead of publishing an empty card.
+
 ## Privacy
 
 Private repositories and forks are included only when their options are enabled and the token has access.
 The card aggregates languages, stars, and repository counts without displaying repository names. Private repository metrics may still reveal technologies used in private projects.
 The contribution total follows the private contributions setting of your profile.
+The optional Steam block publishes the names of the games it lists and your hour totals in a public SVG. Use `steam.ocultarJogos` to leave games out, and keep the Steam API key in a repository secret.
 
 ## Contributing
 
