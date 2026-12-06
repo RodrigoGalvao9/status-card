@@ -1,3 +1,5 @@
+import { steamDefaults } from './steam.mjs';
+
 export const themes = {
   sunset: {
     fundo: { cores: ['#ff6a00', '#f720db'] },
@@ -71,6 +73,7 @@ export const defaults = {
   repositorios: { organizacoes: false, incluirForks: false, incluirPrivados: false, extras: [] },
   metricas: { formato: 'lista', itens: ['contribuicoes', 'commits', 'prs', 'repos'] },
   linguagens: { formato: 'barra', max: 6, agruparOutras: true, ignorar: [], ignorarRepos: [], cores: 'oficiais' },
+  steam: steamDefaults,
   calendarioContribuicoes: false,
   animacoes: true,
   mostrarData: true,
@@ -94,6 +97,8 @@ export const translations = {
     demo: 'Dados de demonstração',
     contributionCalendar: 'Contribuições no último ano',
     contributionWord: 'contribuições',
+    steamTotal: 'Jogos mais jogados na Steam',
+    steamRecent: 'Jogados nas últimas 2 semanas',
     locale: 'pt-BR',
     metrics: {
       contribuicoes: ['Contribuições no último ano', 'Contribuições'],
@@ -108,6 +113,9 @@ export const translations = {
       repos: ['Repositórios', 'Repositórios'],
       estrelas: ['Estrelas recebidas', 'Estrelas'],
       seguidores: ['Seguidores', 'Seguidores'],
+      steamJogos: ['Jogos na Steam', 'Jogos Steam'],
+      steamHoras: ['Horas jogadas na Steam', 'Horas Steam'],
+      steamHorasRecentes: ['Horas na Steam (2 semanas)', 'Steam 2 sem.'],
     },
   },
   en: {
@@ -118,6 +126,8 @@ export const translations = {
     demo: 'Demo data',
     contributionCalendar: 'Contributions in the last year',
     contributionWord: 'contributions',
+    steamTotal: 'Most played on Steam',
+    steamRecent: 'Played in the last 2 weeks',
     locale: 'en-US',
     metrics: {
       contribuicoes: ['Contributions (last year)', 'Contributions'],
@@ -132,6 +142,9 @@ export const translations = {
       repos: ['Repositories', 'Repositories'],
       estrelas: ['Stars received', 'Stars'],
       seguidores: ['Followers', 'Followers'],
+      steamJogos: ['Steam games', 'Steam games'],
+      steamHoras: ['Hours played on Steam', 'Steam hours'],
+      steamHorasRecentes: ['Steam hours (2 weeks)', 'Steam 2 wks'],
     },
   },
 };

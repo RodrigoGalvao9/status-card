@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { renderCard } from './card.mjs';
 import { fetchProfileData } from './dados.mjs';
+import { fetchSteamData } from './steam.mjs';
 
 const { values: args } = parseArgs({
   options: { config: { type: 'string' }, saida: { type: 'string' }, demo: { type: 'boolean' } },
@@ -21,6 +22,13 @@ const data = demo
       ...config.repositorios,
       periodoContribuicoes: config.periodoContribuicoes,
     });
+
+// The Steam block is optional; the card renders without it unless steam.ativo is true.
+if (config.steam?.ativo === true && !demo) {
+  const steam = await fetchSteamData(process.env.STEAM_ID, process.env.STEAM_API_KEY, config.steam);
+  data.metrics = { ...data.metrics, ...steam.metrics };
+  data.steam = { games: steam.games };
+}
 
 // Resolve image and font paths relative to the configuration file.
 const svg = renderCard(config, data, { baseDirectory: dirname(resolve(configPath)), demo });

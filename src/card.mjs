@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
+import { validateSteamOptions } from './steam.mjs';
 import { defaults, fontPresets, themes, translations } from './temas.mjs';
 
 const imageMimeTypes = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' };
@@ -73,6 +74,9 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
   if (typeof config.calendarioContribuicoes !== 'boolean') throw new Error('calendarioContribuicoes must be true or false');
   if (typeof config.animacoes !== 'boolean') throw new Error('animacoes must be true or false');
 
+  const steam = validateSteamOptions(config.steam);
+  if (steam.ativo && !data.steam) throw new Error('steam.ativo is true but no Steam data was provided');
+
   validateNumber('fonte.tamanho', font.tamanho, 8, 48);
   validateNumber('tamanho.escala', size.escala, 0.25, 4);
   validateNumber('tamanho.margem', size.margem, 0, 128);
@@ -110,6 +114,7 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
     const items = metricsConfig.itens.map((metricId) => {
       validateOption('metricas item', metricId, Object.keys(translation.metrics));
       const value = data.metrics[metricId];
+      if (value === undefined && metricId.startsWith('steam')) throw new Error(`Metric ${metricId} requires steam.ativo: true`);
       if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`Missing or invalid metric data: ${metricId}`);
       return {
         label: translation.metrics[metricId][0],
@@ -237,6 +242,29 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
     }
   }
 
+  function drawSteamGames(x, y, availableWidth) {
+    const games = data.steam.games.slice(0, steam.topJogos);
+    if (!games.length) return y;
+
+    const heading = steam.ordenar === 'recentes' ? translation.steamRecent : translation.steamTotal;
+    addText(x, y + fontSize, truncateText(heading, availableWidth), `font-weight="700" fill="${escapeXml(colors.titulo)}"`);
+    y += fontSize * 2;
+
+    const formatHours = (hours) => `${hours.toLocaleString(translation.locale, { maximumFractionDigits: 1 })} h`;
+    const maxHours = Math.max(...games.map((game) => game.hours), 1);
+    const hoursColumnWidth = Math.max(...games.map((game) => measureText(formatHours(game.hours)))) + 6;
+    const nameColumnWidth = Math.min(availableWidth * 0.4, Math.max(...games.map((game) => measureText(game.name))) + 10);
+    const barWidth = Math.max(10, availableWidth - nameColumnWidth - hoursColumnWidth - 8);
+    games.forEach((game, index) => {
+      const top = y + index * fontSize * 1.8 * spacingFactor;
+      addText(x, top + fontSize, truncateText(game.name, nameColumnWidth - 6));
+      addRect(x + nameColumnWidth, top + fontSize * 0.25, barWidth, fontSize * 0.75, colors.texto, 'rx="4" fill-opacity="0.15"');
+      addRect(x + nameColumnWidth, top + fontSize * 0.25, (game.hours / maxHours) * barWidth, fontSize * 0.75, colors.destaque, `rx="4" ${config.animacoes ? `class="animated-bar" style="animation-delay:${index * 80}ms"` : ''}`);
+      addText(x + availableWidth, top + fontSize, formatHours(game.hours), 'text-anchor="end"');
+    });
+    return y + games.length * fontSize * 1.8 * spacingFactor;
+  }
+
   function drawContributionCalendar(x, y, availableWidth) {
     const days = [...(data.contributionDays ?? [])].sort((a, b) => a.date.localeCompare(b.date));
     if (!days.length) return y;
@@ -291,6 +319,11 @@ export function renderCard(userConfig, data, { baseDirectory = '.', demo = false
   } else {
     if (hasMetrics) currentY = drawMetrics(margin, currentY, contentWidth) + (hasLanguages ? fontSize * spacingFactor : 0);
     if (hasLanguages) currentY = drawLanguages(margin, currentY, contentWidth);
+  }
+
+  if (steam.ativo && steam.topJogos > 0 && data.steam.games.length) {
+    currentY += fontSize * spacingFactor;
+    currentY = drawSteamGames(margin, currentY, contentWidth);
   }
 
   if (config.calendarioContribuicoes) {

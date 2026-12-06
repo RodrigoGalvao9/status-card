@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: RodrigoGalvao9/status-card@v1.1.2
+      - uses: RodrigoGalvao9/status-card@v1.1.3
 
       - name: Commitar se mudou
         run: |
@@ -392,12 +392,12 @@ Coloque o arquivo como `data/fonte.woff2` e confira se a licença permite redist
 Para ter vários cards, repita o passo com outro `config` e outra `saida`:
 
 ```yaml
-      - uses: RodrigoGalvao9/status-card@v1.1.2
+      - uses: RodrigoGalvao9/status-card@v1.1.3
         with:
           config: status.config.json
           saida: data/status.svg
 
-      - uses: RodrigoGalvao9/status-card@v1.1.2
+      - uses: RodrigoGalvao9/status-card@v1.1.3
         with:
           config: linguagens.config.json
           saida: data/linguagens.svg
@@ -411,6 +411,8 @@ Para ter vários cards, repita o passo com outro `config` e outra `saida`:
 | `saida` | `data/status.svg` |
 | `usuario` | dono do repositório |
 | `token` | token automático do Actions |
+| `steam-api-key` | nenhum (só usada com `steam.ativo: true`) |
+| `steam-id` | SteamID64, URL do perfil ou nome personalizado (nenhum por padrão; só usado com `steam.ativo: true`) |
 | `demo` | `false` |
 
 ## Configuração
@@ -467,7 +469,7 @@ Prefira arquivos pequenos: eles são embutidos no SVG.
 | Campo | Valores |
 |---|---|
 | `metricas.formato` | `lista`, `grade`, `oculto` |
-| `metricas.itens` | `contribuicoes`, `commits`, `prs`, `issues`, `reviews`, `reposContribuidos`, `anosGithub`, `sequenciaAtual`, `maiorSequencia`, `repos`, `estrelas`, `seguidores` (na ordem desejada) |
+| `metricas.itens` | `contribuicoes`, `commits`, `prs`, `issues`, `reviews`, `reposContribuidos`, `anosGithub`, `sequenciaAtual`, `maiorSequencia`, `repos`, `estrelas`, `seguidores` e, com o [bloco Steam](#steam-opcional), `steamJogos`, `steamHoras`, `steamHorasRecentes` (na ordem desejada) |
 
 `reviews` acompanha o período configurado para contribuições. `reposContribuidos` conta os repositórios de todo o histórico de contribuições no GitHub; `anosGithub` mostra anos completos desde a criação da conta. As sequências são calculadas com base nos dias de contribuição do último ano.
 
@@ -531,6 +533,39 @@ já seguem as regras do GitHub para organizações e forks.
 
 Com `agruparOutras: false`, os percentuais consideram apenas as linguagens exibidas.
 
+### Steam (opcional)
+
+Mostra as estatísticas da sua biblioteca Steam junto com as do GitHub. Vem desligado e usa apenas a API oficial da Steam (`api.steampowered.com`).
+
+1. Crie uma chave em <https://steamcommunity.com/dev/apikey>. Em `steam-id` você pode usar a URL do perfil (`https://steamcommunity.com/id/seunome` ou `https://steamcommunity.com/profiles/7656...`), o nome personalizado ou o SteamID64 (17 dígitos). Nomes personalizados são resolvidos com o método `ResolveVanityURL` da Steam a cada execução.
+2. Guarde a chave como secret do repositório (por exemplo `STEAM_API_KEY`). Nunca a coloque no código.
+3. Nas configurações de privacidade da Steam, deixe **Detalhes do jogo** como **Público**.
+4. Passe os dois valores para a action e ative o bloco:
+
+```yaml
+- uses: RodrigoGalvao9/status-card@v1.1.3
+  with:
+    steam-api-key: ${{ secrets.STEAM_API_KEY }}
+    steam-id: "https://steamcommunity.com/id/seunome"
+```
+
+```json
+{
+  "metricas": { "itens": ["contribuicoes", "commits", "steamJogos", "steamHoras"] },
+  "steam": { "ativo": true, "topJogos": 5, "ordenar": "total", "ocultarJogos": ["Algum Jogo"] }
+}
+```
+
+| Campo | Padrão | Valores |
+|---|---|---|
+| `steam.ativo` | `false` | liga o bloco Steam |
+| `steam.topJogos` | 5 | quantos jogos listar, de 0 a 20 (`0` oculta a lista) |
+| `steam.ordenar` | `total` | `total` (horas totais) ou `recentes` (últimas duas semanas) |
+| `steam.ocultarJogos` | `[]` | nomes (sem diferenciar maiúsculas) ou app IDs a deixar fora da lista |
+
+Métricas extras para `metricas.itens`, disponíveis com `steam.ativo: true`: `steamJogos` (jogos na biblioteca), `steamHoras` (horas totais) e `steamHorasRecentes` (horas nas últimas duas semanas).
+Jogos ocultos saem só da lista; os totais ainda os contam. Se a Steam não devolver dados de jogos (geralmente perfil privado), a execução falha com uma mensagem em vez de publicar um card vazio.
+
 ## Testar localmente
 
 Requer Node 22 ou superior.
@@ -546,6 +581,7 @@ node --test test/*.test.mjs
 A consulta só inclui repositórios privados e forks quando as opções correspondentes são ativadas e o token tem acesso.
 O card agrega linguagens, estrelas e contagem de repositórios; não exibe nomes de repositórios. Métricas de privados podem revelar tecnologias usadas em projetos privados.
 O total de contribuições segue a configuração de contribuições privadas do seu perfil.
+O bloco Steam, opcional, publica no SVG (público) os nomes dos jogos listados e seus totais de horas. Use `steam.ocultarJogos` para deixar jogos de fora e mantenha a chave da API da Steam em um secret do repositório.
 
 ## Contribuindo
 
