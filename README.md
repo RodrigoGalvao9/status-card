@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: RodrigoGalvao9/status-card@v1.1.3
+      - uses: RodrigoGalvao9/status-card@v1
 
       - name: Commit if changed
         run: |
@@ -410,12 +410,12 @@ Add your font file as `data/fonte.woff2`. Check that its license allows redistri
 Repeat the step with a different configuration and output file:
 
 ```yaml
-      - uses: RodrigoGalvao9/status-card@v1.1.3
+      - uses: RodrigoGalvao9/status-card@v1
         with:
           config: stats.config.json
           saida: data/stats.svg
 
-      - uses: RodrigoGalvao9/status-card@v1.1.3
+      - uses: RodrigoGalvao9/status-card@v1
         with:
           config: languages.config.json
           saida: data/languages.svg
@@ -432,6 +432,18 @@ Repeat the step with a different configuration and output file:
 | `steam-api-key` | Steam Web API key, only used when `steam.ativo` is `true` | none |
 | `steam-id` | SteamID64, profile URL or custom profile name, only used when `steam.ativo` is `true` | none |
 | `demo` | `"true"` renders demo data | `false` |
+
+## Versions
+
+Pick how much you want to follow updates:
+
+| `uses:` | You get |
+|---|---|
+| `RodrigoGalvao9/status-card@v1` | the latest compatible release (new features and fixes, no breaking changes) |
+| `RodrigoGalvao9/status-card@v1.2` | fixes only, within 1.2 |
+| `RodrigoGalvao9/status-card@v1.2.0` | exactly that release, which never changes |
+
+Breaking changes to the configuration only arrive with a new major version (`v2`).
 
 ## Configuration
 
@@ -561,7 +573,7 @@ Show your Steam library stats next to your GitHub stats. It is off by default an
 4. Pass both values to the action and enable the block:
 
 ```yaml
-- uses: RodrigoGalvao9/status-card@v1.1.3
+- uses: RodrigoGalvao9/status-card@v1
   with:
     steam-api-key: ${{ secrets.STEAM_API_KEY }}
     steam-id: "https://steamcommunity.com/id/yourname"
