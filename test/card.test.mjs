@@ -31,7 +31,10 @@ test('configuration text is escaped before it is written to SVG', () => {
     cores: { texto: '"><script>' },
     fonte: { familia: 'x" onload="alert(1)' },
   }, demoData);
-  assert.doesNotMatch(svg, /<script>|onload="/);
+  // Case-insensitive and tolerant of attributes or spaces: no raw tag may survive.
+  assert.doesNotMatch(svg, /<\s*\/?\s*script/i);
+  assert.doesNotMatch(svg, /onload="/i);
+  assert.match(svg, /&lt;script&gt;/);
 });
 
 test('ignored languages and repositories are omitted', () => {
