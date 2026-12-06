@@ -1,8 +1,9 @@
 # Changelog
 
-## v1.1.3
+## v1.2.0
 
 - Add an optional Steam block (`steam`): top games by total or recent hours, plus `steamJogos`, `steamHoras` and `steamHorasRecentes` metrics. Uses the Steam Web API through the new `steam-api-key` and `steam-id` inputs; off by default.
+- Floating tags `v1` and `v1.x` are moved to each new release by a workflow, so `@v1` always gets the latest compatible version.
 - `steam-id` accepts a SteamID64, a profile URL (`steamcommunity.com/id/name` or `/profiles/ID`) or a custom profile name; custom names are resolved with `ResolveVanityURL`.
 
 ## v1.1.2

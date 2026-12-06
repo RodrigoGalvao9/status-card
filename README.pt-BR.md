@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: RodrigoGalvao9/status-card@v1.1.3
+      - uses: RodrigoGalvao9/status-card@v1
 
       - name: Commitar se mudou
         run: |
@@ -392,12 +392,12 @@ Coloque o arquivo como `data/fonte.woff2` e confira se a licença permite redist
 Para ter vários cards, repita o passo com outro `config` e outra `saida`:
 
 ```yaml
-      - uses: RodrigoGalvao9/status-card@v1.1.3
+      - uses: RodrigoGalvao9/status-card@v1
         with:
           config: status.config.json
           saida: data/status.svg
 
-      - uses: RodrigoGalvao9/status-card@v1.1.3
+      - uses: RodrigoGalvao9/status-card@v1
         with:
           config: linguagens.config.json
           saida: data/linguagens.svg
@@ -414,6 +414,18 @@ Para ter vários cards, repita o passo com outro `config` e outra `saida`:
 | `steam-api-key` | nenhum (só usada com `steam.ativo: true`) |
 | `steam-id` | SteamID64, URL do perfil ou nome personalizado (nenhum por padrão; só usado com `steam.ativo: true`) |
 | `demo` | `false` |
+
+## Versões
+
+Escolha o quanto quer acompanhar as atualizações:
+
+| `uses:` | O que você recebe |
+|---|---|
+| `RodrigoGalvao9/status-card@v1` | o último lançamento compatível (novidades e correções, sem quebras) |
+| `RodrigoGalvao9/status-card@v1.2` | só correções, dentro da 1.2 |
+| `RodrigoGalvao9/status-card@v1.2.0` | exatamente esse lançamento, que nunca muda |
+
+Mudanças incompatíveis na configuração só chegam com uma nova versão principal (`v2`).
 
 ## Configuração
 
@@ -543,7 +555,7 @@ Mostra as estatísticas da sua biblioteca Steam junto com as do GitHub. Vem desl
 4. Passe os dois valores para a action e ative o bloco:
 
 ```yaml
-- uses: RodrigoGalvao9/status-card@v1.1.3
+- uses: RodrigoGalvao9/status-card@v1
   with:
     steam-api-key: ${{ secrets.STEAM_API_KEY }}
     steam-id: "https://steamcommunity.com/id/seunome"

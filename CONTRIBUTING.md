@@ -63,6 +63,12 @@ language in `translations` (`src/temas.mjs`).
 - Do not add images or fonts you are not allowed to redistribute.
 - Do not break existing configuration files. New options need a default.
 
+## Releasing (maintainers)
+
+1. Update `CHANGELOG.md` and run the tests. New features bump the minor version (`v1.2.0`); fixes bump the patch (`v1.2.1`); breaking changes need a new major.
+2. Publish a GitHub Release for the exact tag (for example `v1.2.0`), as a draft first. Exact tags are protected and cannot be moved or deleted.
+3. The `Update version tags` workflow then moves `v1` and `v1.2` to that release. Never create a GitHub Release for `v1` or `v1.2`.
+
 ## Pull requests
 
 1. Fork the repository and create a branch.

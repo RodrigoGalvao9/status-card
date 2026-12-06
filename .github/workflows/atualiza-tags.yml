@@ -1,0 +1,58 @@
+name: Update version tags
+
+# After a release is published, moves the floating tags (v1 and v1.2) to it, so
+# `uses: RodrigoGalvao9/status-card@v1` always gets the latest compatible release.
+# Exact tags (v1.2.0) are never touched. Create no GitHub Release for v1 or v1.2.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  move-tags:
+    name: Move v1 and v1.x
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+
+      - name: Move floating tags
+        shell: bash
+        env:
+          # Passed through the environment; never interpolated into the script.
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::notice::$TAG is not vMAJOR.MINOR.PATCH; floating tags left unchanged"
+            exit 0
+          fi
+          major="v${BASH_REMATCH[1]}"
+          minor="v${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+          sha="$(git rev-list -n 1 "$TAG")"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Move a floating tag only when this release is the newest one it covers,
+          # so publishing an old patch never rolls a floating tag backwards.
+          move_if_newest() {
+            local floating="$1" pattern="$2" newest
+            newest="$(git tag -l "$pattern" | sort -V | tail -n 1)"
+            if [[ "$newest" != "$TAG" ]]; then
+              echo "::notice::$TAG is not the newest of $pattern ($newest); $floating unchanged"
+              return 0
+            fi
+            git tag -fa "$floating" -m "$floating" "$sha"
+            git push origin --force "refs/tags/$floating"
+            echo "$floating now points to $TAG ($sha)"
+          }
+
+          move_if_newest "$major" "${major}.*.*"
+          move_if_newest "$minor" "${minor}.*"
