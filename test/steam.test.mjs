@@ -161,5 +161,7 @@ test('every layout and theme renders the Steam block', () => {
 
 test('Steam game names are escaped in the SVG', () => {
   const data = { ...demoData, steam: { games: [{ name: '<script>"x"&', hours: 1 }] } };
-  assert.doesNotMatch(renderCard({ steam: { ativo: true } }, data), /<script>/);
+  const svg = renderCard({ steam: { ativo: true } }, data);
+  assert.doesNotMatch(svg, /<\s*\/?\s*script/i);
+  assert.match(svg, /&lt;script&gt;/);
 });
